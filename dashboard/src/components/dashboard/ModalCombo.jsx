@@ -5,10 +5,11 @@ import Modal from '../ui/Modal';
 import Boton from '../ui/Boton';
 import Icono from '../ui/Icono';
 import { Campo, Input, Select } from '../ui/Campo';
+import { parsearNumeroEs, formatearInputNumero } from '../../utils/formato';
 import { fmtNumero } from '../../utils/formato';
 
 const vacio = { sku: '', nombre: '', precio: '0.00', idestatus: 1, imagen: '' };
-const compVacio = () => ({ _key: `c-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, producto_id: '', cantidad: '1' });
+const compVacio = () => ({ _key: `c-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, producto_id: '', cantidad: '1,00' });
 
 export default function ModalCombo({ comboEditar, onClose, onGuardado }) {
   const confirmar = useConfirm();
@@ -37,7 +38,7 @@ export default function ModalCombo({ comboEditar, onClose, onGuardado }) {
     setForm({
       sku: comboEditar.sku || '',
       nombre: comboEditar.nombre || '',
-      precio: comboEditar.precio ?? '0.00',
+      precio: comboEditar.precio !== null && comboEditar.precio !== undefined ? formatearInputNumero(comboEditar.precio, { decimales: 2, permitirVacio: false }) : formatearInputNumero(0, { decimales: 2, permitirVacio: false }),
       idestatus: comboEditar.idestatus ?? 1,
       imagen: comboEditar.imagen || '',
     });
@@ -45,7 +46,7 @@ export default function ModalCombo({ comboEditar, onClose, onGuardado }) {
     setComponentes(det.length ? det.map((d) => ({
       _key: `e-${d.id || d.producto_id}-${Math.random().toString(36).slice(2, 6)}`,
       producto_id: String(d.producto_id || ''),
-      cantidad: String(d.cantidad ?? '1'),
+      cantidad: formatearInputNumero(d.cantidad ?? 1, { decimales: 2, permitirVacio: false }),
     })) : [compVacio()]);
     setPreview(comboEditar.imagen_url || null);
   }, [comboEditar]);
@@ -70,7 +71,7 @@ export default function ModalCombo({ comboEditar, onClose, onGuardado }) {
   const disponibilidad = useMemo(() => {
     const vals = componentes.map((c) => {
       const p = productosPorId.get(String(c.producto_id));
-      const cant = Number(c.cantidad || 0);
+      const cant = parsearNumeroEs(c.cantidad) || 0;
       if (!p || cant <= 0) return null;
       return Math.floor(Number(p.stock || 0) / cant);
     }).filter((v) => v !== null);
@@ -90,7 +91,7 @@ export default function ModalCombo({ comboEditar, onClose, onGuardado }) {
     if (!form.nombre.trim()) return;
     const comps = componentes
       .filter((c) => c.producto_id)
-      .map((c) => ({ producto_id: Number(c.producto_id), cantidad: Number(c.cantidad) }));
+      .map((c) => ({ producto_id: Number(c.producto_id), cantidad: parsearNumeroEs(c.cantidad) || 0 }));
     if (comps.length === 0) { alert('Agrega al menos un componente.'); return; }
 
     setGuardando(true);
@@ -98,7 +99,7 @@ export default function ModalCombo({ comboEditar, onClose, onGuardado }) {
       const payload = {
         sku: form.sku,
         nombre: form.nombre,
-        precio: Number(form.precio || 0),
+        precio: parsearNumeroEs(form.precio) ?? 0,
         idestatus: Number(form.idestatus),
         componentes: comps,
       };
@@ -169,7 +170,7 @@ export default function ModalCombo({ comboEditar, onClose, onGuardado }) {
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <Campo label="Precio" required>
-                <Input type="number" step="0.01" min="0" required value={form.precio} onChange={(e) => set('precio', e.target.value)} />
+                <Input type="text" inputMode="decimal" required value={form.precio} onChange={(e) => set('precio', e.target.value)} onBlur={(e) => set('precio', formatearInputNumero(e.target.value, { decimales: 2, permitirVacio: false }))} placeholder="0,00" />
               </Campo>
               <Campo label="Estado">
                 <Select value={form.idestatus} onChange={(e) => set('idestatus', e.target.value)}>
@@ -215,7 +216,7 @@ export default function ModalCombo({ comboEditar, onClose, onGuardado }) {
                     </Select>
                   </Campo>
                   <Campo label={idx === 0 ? 'Cantidad' : undefined}>
-                    <Input type="number" min="0.001" step="0.001" value={c.cantidad} onChange={(e) => setComp(c._key, 'cantidad', e.target.value)} />
+                    <Input type="text" inputMode="decimal" value={c.cantidad} onChange={(e) => setComp(c._key, 'cantidad', e.target.value)} onBlur={(e) => setComp(c._key, 'cantidad', formatearInputNumero(e.target.value, { decimales: 2, permitirVacio: false }))} placeholder="0,00" />
                   </Campo>
                   <div className="text-[11px] text-gray-500 pb-2">
                     {p ? <span>Stock: <b className="text-gray-800 dark:text-gray-200">{fmtNumero(p.stock)}</b></span> : <span>&nbsp;</span>}

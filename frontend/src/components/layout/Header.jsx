@@ -46,7 +46,7 @@ export default function Header() {
               Total
             </span>
             <span className="text-sm font-bold text-blush-600 dark:text-blush-300">
-              ${totalPrecio.toFixed(2)}
+              ${Number(totalPrecio).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
 

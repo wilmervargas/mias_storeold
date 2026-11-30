@@ -17,6 +17,7 @@ const CrudCategorias = forwardRef(({ embebido = false }, ref) => {
   const toast = useToast();
 
   const [categorias, setCategorias] = useState([]);
+  const [subsPorCat, setSubsPorCat] = useState({});
   const [cargando, setCargando] = useState(true);
   const [filtros, setFiltros] = useState({ q: '', estatus: '' });
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -32,11 +33,25 @@ const CrudCategorias = forwardRef(({ embebido = false }, ref) => {
     if (qDebounced) params.append('q', qDebounced);
     if (filtros.estatus !== '') params.append('estatus', filtros.estatus);
 
-    const res = await api.get('categorias', params.toString());
+    const [res, resSub] = await Promise.all([
+      api.get('categorias', params.toString()),
+      api.get('subcategorias'),
+    ]);
     if (res.success) {
       setCategorias(res.datos || []);
     } else {
       toast.error(res.error || 'No se pudieron cargar las categorías');
+    }
+    if (resSub?.success && Array.isArray(resSub.datos)) {
+      const map = resSub.datos.reduce((acc, s) => {
+        const k = String(s.idcategoria ?? s.categoria_id ?? '');
+        if (!k) return acc;
+        (acc[k] ||= []).push(s.nombre || s.subcategoria || '');
+        return acc;
+      }, {});
+      setSubsPorCat(map);
+    } else {
+      setSubsPorCat({});
     }
     setCargando(false);
   }, [qDebounced, filtros.estatus, toast]);
@@ -157,20 +172,33 @@ const CrudCategorias = forwardRef(({ embebido = false }, ref) => {
   const limpiar = () => setFiltros({ q: '', estatus: '' });
   const hayFiltros = filtros.q !== '' || filtros.estatus !== '';
 
-  const exportar = (tipo) => {
+  const exportar = async (tipo) => {
+    let subsPorCat = {};
+    try {
+      const resSub = await api.get('subcategorias');
+      const subs = resSub?.success && Array.isArray(resSub.datos) ? resSub.datos : [];
+      subsPorCat = subs.reduce((acc, s) => {
+        const k = String(s.idcategoria ?? s.categoria_id ?? '');
+        if (!k) return acc;
+        (acc[k] ||= []).push(s.nombre || s.subcategoria || '');
+        return acc;
+      }, {});
+    } catch {}
+
     const cols = [
       { header: 'ID', valor: (r) => r.id },
       { header: 'Nombre', valor: (r) => r.nombre },
       { header: 'Descripción', valor: (r) => r.descripcion || '' },
-      { header: 'Subcategorías', valor: (r) => r.total_subcategorias ?? '' },
+      { header: 'Subcategorías', valor: (r) => (subsPorCat[String(r.id)] || []).filter(Boolean).join(', ') },
       { header: 'Productos', valor: (r) => r.total_productos ?? '' },
       { header: 'Estatus', valor: (r) => Number(r.idestatus) === 1 ? 'Activo' : 'Inactivo' },
     ];
     const filtrosRep = [];
     if (filtros.q) filtrosRep.push({ label: 'Búsqueda', value: filtros.q });
     if (filtros.estatus !== '') filtrosRep.push({ label: 'Estatus', value: filtros.estatus === '1' ? 'Activo' : 'Inactivo' });
-    if (tipo === 'excel') exportarExcel({ nombre: 'reporte_categorias', hoja: 'Categorías', columnas: cols, filas: categorias });
-    else exportarPDF({ nombre: 'reporte_categorias', titulo: 'Reporte de Categorías', filtros: filtrosRep, columnas: cols, filas: categorias });
+    const opts = { nombre: 'reporte_categorias', titulo: 'Reporte de Categorías', filtros: filtrosRep, columnas: cols, filas: categorias };
+    if (tipo === 'excel') await exportarExcel({ ...opts, hoja: 'Categorías' });
+    else await exportarPDF(opts);
   };
 
   useImperativeHandle(ref, () => ({ exportar, abrirCrear }), [exportar, abrirCrear]);
@@ -224,7 +252,7 @@ const CrudCategorias = forwardRef(({ embebido = false }, ref) => {
             <Th>ID</Th>
             <Th>Nombre</Th>
             <Th>Descripción</Th>
-            <Th align="right">Subcategorías</Th>
+            <Th>Subcategorías</Th>
             <Th align="right">Productos</Th>
             <Th>Estado</Th>
             <Th align="center">Acciones</Th>
@@ -238,7 +266,7 @@ const CrudCategorias = forwardRef(({ embebido = false }, ref) => {
               <Td className="font-mono text-gray-500">#{categoria.id}</Td>
               <Td className="font-bold text-gray-900 dark:text-white">{categoria.nombre}</Td>
               <Td className="text-gray-400 max-w-[240px] truncate">{categoria.descripcion || '—'}</Td>
-              <Td align="right" className="text-gray-300">{categoria.total_subcategorias}</Td>
+              <Td className="text-gray-500 dark:text-gray-400 max-w-[260px] truncate" title={(subsPorCat[String(categoria.id)] || []).join(', ')}>{(subsPorCat[String(categoria.id)] || []).join(', ') || <span className="text-gray-400">Sin subcategorías</span>}</Td>
               <Td align="right" className="text-emerald-400 font-bold">{categoria.total_productos}</Td>
               <Td><BadgeEstado activo={activa} activoLabel="Activa" inactivoLabel="Inactiva" /></Td>
               <Td align="center"><Acciones>

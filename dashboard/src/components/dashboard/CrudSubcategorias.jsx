@@ -165,17 +165,37 @@ const CrudSubcategorias = forwardRef(({ embebido = false }, ref) => {
   const exportar = (tipo) => {
     const cols = [
       { header: 'ID', valor: (r) => r.id },
-      { header: 'Nombre', valor: (r) => r.nombre },
-      { header: 'Categoría', valor: (r) => r.categoria_nombre || r.categoria || '' },
-      { header: 'Productos', valor: (r) => r.total_productos ?? '' },
+      { header: 'Subcategoría', valor: (r) => r.nombre },
+      { header: 'Productos', valor: (r) => r.productos_nombres || (Number(r.total_productos) > 0 ? `${r.total_productos} producto(s)` : 'Sin productos') },
       { header: 'Estatus', valor: (r) => Number(r.idestatus) === 1 ? 'Activo' : 'Inactivo' },
     ];
     const filtrosRep = [];
     if (filtros.q) filtrosRep.push({ label: 'Búsqueda', value: filtros.q });
     if (filtros.idcategoria) filtrosRep.push({ label: 'Categoría', value: categorias.find((c) => String(c.id) === String(filtros.idcategoria))?.nombre || filtros.idcategoria });
     if (filtros.estatus !== '') filtrosRep.push({ label: 'Estatus', value: filtros.estatus === '1' ? 'Activo' : 'Inactivo' });
-    if (tipo === 'excel') exportarExcel({ nombre: 'reporte_subcategorias', hoja: 'Subcategorías', columnas: cols, filas: subcategorias });
-    else exportarPDF({ nombre: 'reporte_subcategorias', titulo: 'Reporte de Subcategorías', filtros: filtrosRep, columnas: cols, filas: subcategorias });
+
+    const grupos = new Map();
+    subcategorias.forEach((s) => {
+      const cat = s.categoria_nombre || s.categoria || 'Sin categoría';
+      if (!grupos.has(cat)) grupos.set(cat, []);
+      grupos.get(cat).push(s);
+    });
+
+    const secciones = Array.from(grupos.entries()).map(([cat, filas]) => ({
+      titulo: `Categoría: ${cat}`,
+      columnas: cols,
+      filas,
+      columnStyles: {
+        0: { cellWidth: 35, halign: 'right' },
+        1: { cellWidth: 160 },
+        2: { cellWidth: 'auto' },
+        3: { cellWidth: 55, halign: 'center' },
+      },
+    }));
+
+    const opts = { nombre: 'reporte_subcategorias', titulo: 'Reporte de Subcategorías', filtros: filtrosRep, secciones };
+    if (tipo === 'excel') exportarExcel({ ...opts, hoja: 'Subcategorías' });
+    else exportarPDF(opts);
   };
 
   useImperativeHandle(ref, () => ({ exportar, abrirCrear }), [exportar, abrirCrear]);
@@ -223,7 +243,7 @@ const CrudSubcategorias = forwardRef(({ embebido = false }, ref) => {
       </BarraFiltros>
 
       <Tabla
-        colSpan={5}
+        colSpan={6}
         cargando={cargando}
         vacio={subcategorias.length === 0}
         textoVacio="No hay subcategorías para los filtros seleccionados."
@@ -232,6 +252,7 @@ const CrudSubcategorias = forwardRef(({ embebido = false }, ref) => {
             <Th>ID</Th>
             <Th>Nombre</Th>
             <Th>Categoría</Th>
+            <Th>Productos</Th>
             <Th>Estado</Th>
             <Th align="center">Acciones</Th>
           </>
@@ -244,6 +265,7 @@ const CrudSubcategorias = forwardRef(({ embebido = false }, ref) => {
               <Td className="font-mono text-gray-500">#{sub.id}</Td>
               <Td className="font-bold text-gray-900 dark:text-white">{sub.nombre}</Td>
               <Td className="text-gray-400">{sub.categoria_nombre || '—'}</Td>
+              <Td className="text-gray-500 dark:text-gray-400 max-w-[280px] truncate" title={sub.productos_nombres || ''}>{sub.productos_nombres || <span className="text-gray-400">Sin productos</span>}</Td>
               <Td><BadgeEstado activo={activa} activoLabel="Activa" inactivoLabel="Inactiva" /></Td>
               <Td align="center"><Acciones>
                   <Boton tamano="sm" variante="neutral" icono="editar" onClick={() => abrirEditar(sub)} title="Editar" aria-label="Editar"></Boton>

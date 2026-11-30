@@ -208,7 +208,7 @@ const CrudMovimientos = () => {
             </Td>
             <Td align="right" className="font-bold text-gray-900 dark:text-white">{fmtNumero(m.cantidad)}</Td>
             <Td align="right" className="text-amber-400 font-mono">
-              {m.costo_unitario !== null ? '$ ' + Number(m.costo_unitario).toFixed(2) : '—'}
+              {m.costo_unitario !== null ? '$ ' + Number(m.costo_unitario).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
             </Td>
             <Td className="text-gray-400 text-[10px]">
               {m.referencia || '—'}

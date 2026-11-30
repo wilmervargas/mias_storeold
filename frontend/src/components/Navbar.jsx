@@ -49,7 +49,7 @@ export default function Navbar() {
                         <span className={`text-[10px] block font-mono ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
                             Total
                         </span>
-                        <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">${totalPrecio.toFixed(2)}</span>
+                        <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">${Number(totalPrecio).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                     </div>
 
                     {/* Botón Carrito con Badge */}

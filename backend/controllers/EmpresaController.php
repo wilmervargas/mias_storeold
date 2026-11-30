@@ -115,6 +115,176 @@ class EmpresaController
         }
     }
 
+    // ===== Registro Mercantil =====
+
+    /** GET /?url=empresa/registros-mercantiles */
+    public function listarRegistrosMercantiles(): void
+    {
+        try {
+            $rows = Empresa::listarRegistrosMercantiles();
+            responder(true, $rows, 200);
+        } catch (Throwable $e) {
+            responder(false, 'Error al obtener registros mercantiles: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /** POST /?url=empresa/registros-mercantiles */
+    public function guardarRegistroMercantil(): void
+    {
+        try {
+            Authz::requiere('empresa.editar');
+            $datos = cuerpoJson();
+            if (empty($datos)) $datos = $_POST;
+            $row = Empresa::guardarRegistroMercantil(is_array($datos) ? $datos : [], null);
+            responder(true, $row, 200);
+        } catch (InvalidArgumentException $e) {
+            responder(false, $e->getMessage(), 422);
+        } catch (Throwable $e) {
+            responder(false, 'Error al guardar registro mercantil: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /** PUT /?url=empresa/registros-mercantiles/{id} */
+    public function actualizarRegistroMercantil(int $id): void
+    {
+        try {
+            Authz::requiere('empresa.editar');
+            $datos = cuerpoJson();
+            if (empty($datos)) $datos = $_POST;
+            $row = Empresa::guardarRegistroMercantil(is_array($datos) ? $datos : [], $id);
+            responder(true, $row, 200);
+        } catch (InvalidArgumentException $e) {
+            responder(false, $e->getMessage(), 422);
+        } catch (Throwable $e) {
+            responder(false, 'Error al actualizar registro mercantil: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /** DELETE /?url=empresa/registros-mercantiles/{id} */
+    public function eliminarRegistroMercantil(int $id): void
+    {
+        try {
+            Authz::requiere('empresa.editar');
+            Empresa::eliminarRegistroMercantil($id);
+            responder(true, ['id' => $id], 200);
+        } catch (Throwable $e) {
+            responder(false, 'Error al eliminar registro mercantil: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /** POST /?url=empresa/registros-mercantiles/{id}/archivos */
+    public function subirArchivoRegistro(int $id): void
+    {
+        try {
+            Authz::requiere('empresa.editar');
+            $reg = Empresa::obtenerRegistroMercantil($id);
+            if (!$reg) responder(false, 'Registro mercantil no encontrado.', 404);
+            $docs = $this->procesarSubidaDocumentos('registro_mercantil', $id);
+            responder(true, $docs, 200);
+        } catch (InvalidArgumentException $e) {
+            responder(false, $e->getMessage(), 422);
+        } catch (Throwable $e) {
+            responder(false, 'Error al subir archivos: ' . $e->getMessage(), 500);
+        }
+    }
+
+    // ===== Documentos RIF =====
+
+    /** GET /?url=empresa/documentos-rif */
+    public function listarDocumentosRif(): void
+    {
+        try {
+            responder(true, Empresa::listarDocumentos('rif', null), 200);
+        } catch (Throwable $e) {
+            responder(false, 'Error al obtener documentos RIF: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /** POST /?url=empresa/documentos-rif */
+    public function subirDocumentoRif(): void
+    {
+        try {
+            Authz::requiere('empresa.editar');
+            $docs = $this->procesarSubidaDocumentos('rif', null);
+            responder(true, $docs, 200);
+        } catch (InvalidArgumentException $e) {
+            responder(false, $e->getMessage(), 422);
+        } catch (Throwable $e) {
+            responder(false, 'Error al subir documentos RIF: ' . $e->getMessage(), 500);
+        }
+    }
+
+    /** DELETE /?url=empresa/documentos/{id} */
+    public function eliminarDocumento(int $id): void
+    {
+        try {
+            Authz::requiere('empresa.editar');
+            $doc = Empresa::obtenerDocumento($id);
+            if (!$doc) responder(false, 'Documento no encontrado.', 404);
+            Empresa::eliminarDocumento($id);
+            responder(true, ['id' => $id], 200);
+        } catch (Throwable $e) {
+            responder(false, 'Error al eliminar documento: ' . $e->getMessage(), 500);
+        }
+    }
+
+    private function procesarSubidaDocumentos(string $tipo, ?int $registroId): array
+    {
+        $archivos = [];
+        if (isset($_FILES['archivos'])) {
+            $f = $_FILES['archivos'];
+            if (is_array($f['name'])) {
+                foreach ($f['name'] as $i => $name) {
+                    $archivos[] = ['name' => $name, 'tmp_name' => $f['tmp_name'][$i], 'error' => $f['error'][$i], 'size' => $f['size'][$i], 'type' => $f['type'][$i]];
+                }
+            } else {
+                $archivos[] = $f;
+            }
+        } elseif (isset($_FILES['archivo'])) {
+            $archivos[] = $_FILES['archivo'];
+        }
+        if (empty($archivos)) throw new InvalidArgumentException('No se recibieron archivos.');
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $permitidos = [
+            'application/pdf' => 'pdf',
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            'image/gif' => 'gif',
+        ];
+        $dir = __DIR__ . '/../imagenes/';
+        if (!is_dir($dir)) mkdir($dir, 0777, true);
+
+        $guardados = [];
+        foreach ($archivos as $archivo) {
+            if (($archivo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) continue;
+            $mime = (string) $finfo->file($archivo['tmp_name']);
+            if (!isset($permitidos[$mime])) {
+                throw new InvalidArgumentException('Archivo no permitido: ' . ($archivo['name'] ?? '') . '. Solo PDF o imágenes.');
+            }
+            if (($archivo['size'] ?? 0) > 10 * 1024 * 1024) {
+                throw new InvalidArgumentException('El archivo ' . ($archivo['name'] ?? '') . ' supera el límite de 10 MB.');
+            }
+            $ext = $permitidos[$mime];
+            $nombreUnico = 'empresa_doc_' . bin2hex(random_bytes(8)) . '.' . $ext;
+            $destino = $dir . $nombreUnico;
+            if (!move_uploaded_file($archivo['tmp_name'], $destino)) {
+                throw new RuntimeException('No se pudo guardar el archivo ' . ($archivo['name'] ?? '') . '.');
+            }
+            $doc = Empresa::guardarDocumento($tipo, $registroId, [
+                'nombre_original' => (string) ($archivo['name'] ?? $nombreUnico),
+                'archivo' => $nombreUnico,
+                'mime' => $mime,
+                'tamano' => (int) ($archivo['size'] ?? 0),
+            ]);
+            $guardados[] = $doc;
+        }
+
+        if (empty($guardados)) throw new InvalidArgumentException('No se pudo procesar ningún archivo válido.');
+        return $guardados;
+    }
+
     private function logoUrl(string $logo): ?string
     {
         $logo = trim($logo);

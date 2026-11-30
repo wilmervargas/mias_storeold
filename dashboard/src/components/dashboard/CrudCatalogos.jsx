@@ -215,23 +215,54 @@ const CrudCatalogos = ({ tabFijo = null }) => {
   const hayFiltros = filtros.q !== '' || filtros.estatus !== '' || filtros.idmarca !== '' || filtros.tipo !== '';
 
   const exportar = (tipo) => {
-    const cols = [
-      { header: 'ID', valor: (r) => r.id },
-      { header: 'Nombre', valor: (r) => r.nombre },
-      ...(tab === 'modelos' ? [{ header: 'Marca', valor: (r) => r.marca_nombre || '' }] : []),
-      ...(tab === 'colores' ? [{ header: 'Hex', valor: (r) => r.codigo_hex || '' }] : []),
-      ...(tab === 'tallas' ? [{ header: 'Tipo', valor: (r) => r.tipo || '' }, { header: 'Orden', valor: (r) => r.orden ?? '' }] : []),
-      ...(tab === 'unidades' ? [{ header: 'Abreviatura', valor: (r) => r.abreviatura || '' }] : []),
-      { header: 'Estatus', valor: (r) => Number(r.idestatus) === 1 ? 'Activo' : 'Inactivo' },
-    ];
     const filtrosRep = [];
     if (filtros.q) filtrosRep.push({ label: 'Búsqueda', value: filtros.q });
     if (filtros.estatus !== '') filtrosRep.push({ label: 'Estatus', value: filtros.estatus === '1' ? 'Activo' : 'Inactivo' });
     if (filtros.idmarca && tab === 'modelos') filtrosRep.push({ label: 'Marca', value: marcas.find((m) => String(m.id) === String(filtros.idmarca))?.nombre || filtros.idmarca });
     if (filtros.tipo && tab === 'tallas') filtrosRep.push({ label: 'Tipo', value: filtros.tipo });
     const nombre = `reporte_${tab}`;
-    if (tipo === 'excel') exportarExcel({ nombre, hoja: tabActual.label, columnas: cols, filas: items });
-    else exportarPDF({ nombre, titulo: `Reporte de ${tabActual.label}`, filtros: filtrosRep, columnas: cols, filas: items });
+    const titulo = `Reporte de ${tabActual.label}`;
+
+    if (tab === 'modelos') {
+      const cols = [
+        { header: 'ID', valor: (r) => r.id },
+        { header: 'Modelo', valor: (r) => r.nombre },
+        { header: 'Productos', valor: (r) => r.productos_nombres || (Number(r.total_productos) > 0 ? `${r.total_productos} producto(s)` : 'Sin productos') },
+        { header: 'Estatus', valor: (r) => Number(r.idestatus) === 1 ? 'Activo' : 'Inactivo' },
+      ];
+      const grupos = new Map();
+      items.forEach((m) => {
+        const marca = m.marca_nombre || m.marca || 'Sin marca';
+        if (!grupos.has(marca)) grupos.set(marca, []);
+        grupos.get(marca).push(m);
+      });
+      const secciones = Array.from(grupos.entries()).map(([marca, filas]) => ({
+        titulo: `Marca: ${marca}`,
+        columnas: cols,
+        filas,
+        columnStyles: {
+          0: { cellWidth: 35, halign: 'right' },
+          1: { cellWidth: 140 },
+          2: { cellWidth: 'auto' },
+          3: { cellWidth: 55, halign: 'center' },
+        },
+      }));
+      const opts = { nombre, titulo, filtros: filtrosRep, secciones };
+      if (tipo === 'excel') exportarExcel({ ...opts, hoja: tabActual.label });
+      else exportarPDF(opts);
+      return;
+    }
+
+    const cols = [
+      { header: 'ID', valor: (r) => r.id },
+      { header: 'Nombre', valor: (r) => r.nombre },
+      ...(tab === 'colores' ? [{ header: 'Hex', valor: (r) => r.codigo_hex || '' }] : []),
+      ...(tab === 'tallas' ? [{ header: 'Tipo', valor: (r) => r.tipo || '' }, { header: 'Orden', valor: (r) => r.orden ?? '' }] : []),
+      ...(tab === 'unidades' ? [{ header: 'Abreviatura', valor: (r) => r.abreviatura || '' }] : []),
+      { header: 'Estatus', valor: (r) => Number(r.idestatus) === 1 ? 'Activo' : 'Inactivo' },
+    ];
+    if (tipo === 'excel') exportarExcel({ nombre, hoja: tabActual.label, titulo, filtros: filtrosRep, columnas: cols, filas: items });
+    else exportarPDF({ nombre, titulo, filtros: filtrosRep, columnas: cols, filas: items });
   };
 
   const colSpan = tab === 'tallas' ? 7 : 6;

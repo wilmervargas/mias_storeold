@@ -50,6 +50,8 @@ class CatalogoController
             }
             $id = Catalogo::crear($tabla, $datos);
             responder(true, ['id' => $id, 'mensaje' => 'Registro creado correctamente'], 201);
+        } catch (RuntimeException $e) {
+            responder(false, $e->getMessage(), 409);
         } catch (Throwable $e) {
             responder(false, $e->getMessage(), 500);
         }
@@ -68,6 +70,8 @@ class CatalogoController
             }
             Catalogo::actualizar($tabla, $id, array_merge($actual, $datos));
             responder(true, ['mensaje' => 'Registro actualizado correctamente'], 200);
+        } catch (RuntimeException $e) {
+            responder(false, $e->getMessage(), 409);
         } catch (Throwable $e) {
             responder(false, $e->getMessage(), 500);
         }

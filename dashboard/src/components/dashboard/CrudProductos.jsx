@@ -444,12 +444,13 @@ const CrudProductos = () => {
           const precioMax = producto.precio_max ?? producto.precio;
           const costoMin = producto.costo_min ?? producto.costo;
           const costoMax = producto.costo_max ?? producto.costo;
+          const fmtUsd = (n) => `$ ${Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
           const rangoPrecio = precioMin === precioMax || precioMax == null
-            ? `$ ${Number(precioMin || 0).toFixed(2)}`
-            : `$ ${Number(precioMin || 0).toFixed(2)} - $ ${Number(precioMax || 0).toFixed(2)}`;
+            ? fmtUsd(precioMin)
+            : `${fmtUsd(precioMin)} - ${fmtUsd(precioMax)}`;
           const rangoCosto = costoMin === costoMax || costoMax == null
-            ? `$ ${Number(costoMin || 0).toFixed(2)}`
-            : `$ ${Number(costoMin || 0).toFixed(2)} - $ ${Number(costoMax || 0).toFixed(2)}`;
+            ? fmtUsd(costoMin)
+            : `${fmtUsd(costoMin)} - ${fmtUsd(costoMax)}`;
           const filasDetalle = detalles[producto.id] || [];
 
           // Cada fila de almacén representa una presentación/SKU dentro de un almacén.

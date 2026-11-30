@@ -264,5 +264,215 @@ class Empresa
                 PRIMARY KEY (id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
         );
+        self::asegurarTablasDocumentos($db);
+    }
+
+    private static function asegurarTablasDocumentos(PDO $db): void
+    {
+        $db->exec(
+            "CREATE TABLE IF NOT EXISTS empresa_registros_mercantiles (
+                id int(11) NOT NULL AUTO_INCREMENT,
+                registro_mercantil varchar(255) NOT NULL DEFAULT '',
+                fecha_auto date DEFAULT NULL,
+                numero varchar(100) NOT NULL DEFAULT '',
+                tomo varchar(100) NOT NULL DEFAULT '',
+                protocolo varchar(100) NOT NULL DEFAULT '',
+                concepto varchar(255) NOT NULL DEFAULT '',
+                observaciones text DEFAULT NULL,
+                created_at timestamp NOT NULL DEFAULT current_timestamp(),
+                updated_at timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+                PRIMARY KEY (id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
+        );
+        $db->exec(
+            "CREATE TABLE IF NOT EXISTS empresa_documentos (
+                id int(11) NOT NULL AUTO_INCREMENT,
+                tipo enum('registro_mercantil','rif') NOT NULL DEFAULT 'registro_mercantil',
+                registro_id int(11) DEFAULT NULL,
+                nombre_original varchar(255) NOT NULL DEFAULT '',
+                archivo varchar(255) NOT NULL DEFAULT '',
+                mime varchar(120) NOT NULL DEFAULT '',
+                tamano int(11) NOT NULL DEFAULT 0,
+                created_at timestamp NOT NULL DEFAULT current_timestamp(),
+                PRIMARY KEY (id),
+                KEY idx_empresa_documentos_tipo (tipo),
+                KEY idx_empresa_documentos_registro (registro_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci"
+        );
+    }
+
+    public static function listarRegistrosMercantiles(): array
+    {
+        $db = Database::conectar();
+        self::asegurarTabla($db);
+        $stmt = $db->query('SELECT * FROM empresa_registros_mercantiles ORDER BY fecha_auto DESC, id DESC');
+        $rows = $stmt->fetchAll() ?: [];
+        foreach ($rows as &$r) {
+            $r['id'] = (int) $r['id'];
+            $r['archivos'] = self::listarDocumentos('registro_mercantil', (int) $r['id']);
+        }
+        unset($r);
+        return $rows;
+    }
+
+    public static function obtenerRegistroMercantil(int $id): ?array
+    {
+        $db = Database::conectar();
+        self::asegurarTabla($db);
+        $stmt = $db->prepare('SELECT * FROM empresa_registros_mercantiles WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $id]);
+        $r = $stmt->fetch();
+        if (!$r) return null;
+        $r['id'] = (int) $r['id'];
+        $r['archivos'] = self::listarDocumentos('registro_mercantil', $id);
+        return $r;
+    }
+
+    public static function guardarRegistroMercantil(array $datos, ?int $id = null): array
+    {
+        $db = Database::conectar();
+        self::asegurarTabla($db);
+
+        $registro = trim((string) ($datos['registro_mercantil'] ?? ''));
+        $fechaAuto = trim((string) ($datos['fecha_auto'] ?? ''));
+        $numero = trim((string) ($datos['numero'] ?? ''));
+        $tomo = trim((string) ($datos['tomo'] ?? ''));
+        $protocolo = trim((string) ($datos['protocolo'] ?? ''));
+        $concepto = trim((string) ($datos['concepto'] ?? ''));
+        $observaciones = trim((string) ($datos['observaciones'] ?? ''));
+
+        if ($registro === '' && $numero === '' && $concepto === '') {
+            throw new InvalidArgumentException('Indica al menos el registro mercantil, número o concepto.');
+        }
+        if ($fechaAuto !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $fechaAuto)) {
+            throw new InvalidArgumentException('La fecha del auto no es válida.');
+        }
+
+        $params = [
+            ':registro_mercantil' => $registro,
+            ':fecha_auto' => $fechaAuto !== '' ? $fechaAuto : null,
+            ':numero' => $numero,
+            ':tomo' => $tomo,
+            ':protocolo' => $protocolo,
+            ':concepto' => $concepto,
+            ':observaciones' => $observaciones !== '' ? $observaciones : null,
+        ];
+
+        if ($id) {
+            $stmt = $db->prepare('UPDATE empresa_registros_mercantiles SET registro_mercantil=:registro_mercantil, fecha_auto=:fecha_auto, numero=:numero, tomo=:tomo, protocolo=:protocolo, concepto=:concepto, observaciones=:observaciones WHERE id=:id');
+            $params[':id'] = $id;
+            $stmt->execute($params);
+        } else {
+            $stmt = $db->prepare('INSERT INTO empresa_registros_mercantiles (registro_mercantil, fecha_auto, numero, tomo, protocolo, concepto, observaciones) VALUES (:registro_mercantil, :fecha_auto, :numero, :tomo, :protocolo, :concepto, :observaciones)');
+            $stmt->execute($params);
+            $id = (int) $db->lastInsertId();
+        }
+
+        return self::obtenerRegistroMercantil((int) $id);
+    }
+
+    public static function eliminarRegistroMercantil(int $id): void
+    {
+        $db = Database::conectar();
+        self::asegurarTabla($db);
+        $docs = self::listarDocumentos('registro_mercantil', $id);
+        foreach ($docs as $doc) {
+            self::eliminarArchivoDocumento((string) ($doc['archivo'] ?? ''));
+        }
+        $stmt = $db->prepare('DELETE FROM empresa_documentos WHERE tipo = :tipo AND registro_id = :id');
+        $stmt->execute([':tipo' => 'registro_mercantil', ':id' => $id]);
+        $stmt = $db->prepare('DELETE FROM empresa_registros_mercantiles WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+    }
+
+    public static function listarDocumentos(string $tipo, ?int $registroId = null): array
+    {
+        $db = Database::conectar();
+        self::asegurarTabla($db);
+        if ($tipo === 'rif') {
+            $stmt = $db->prepare('SELECT * FROM empresa_documentos WHERE tipo = :tipo ORDER BY id DESC');
+            $stmt->execute([':tipo' => 'rif']);
+        } else {
+            $stmt = $db->prepare('SELECT * FROM empresa_documentos WHERE tipo = :tipo AND registro_id = :rid ORDER BY id DESC');
+            $stmt->execute([':tipo' => $tipo, ':rid' => $registroId]);
+        }
+        $rows = $stmt->fetchAll() ?: [];
+        foreach ($rows as &$r) {
+            $r['id'] = (int) $r['id'];
+            $r['registro_id'] = $r['registro_id'] !== null ? (int) $r['registro_id'] : null;
+            $r['tamano'] = (int) ($r['tamano'] ?? 0);
+            $r['url'] = self::documentoUrl((string) ($r['archivo'] ?? ''));
+        }
+        unset($r);
+        return $rows;
+    }
+
+    public static function guardarDocumento(string $tipo, ?int $registroId, array $meta): array
+    {
+        $db = Database::conectar();
+        self::asegurarTabla($db);
+        $stmt = $db->prepare('INSERT INTO empresa_documentos (tipo, registro_id, nombre_original, archivo, mime, tamano) VALUES (:tipo, :registro_id, :nombre_original, :archivo, :mime, :tamano)');
+        $stmt->execute([
+            ':tipo' => $tipo,
+            ':registro_id' => $registroId,
+            ':nombre_original' => $meta['nombre_original'] ?? '',
+            ':archivo' => $meta['archivo'] ?? '',
+            ':mime' => $meta['mime'] ?? '',
+            ':tamano' => (int) ($meta['tamano'] ?? 0),
+        ]);
+        $id = (int) $db->lastInsertId();
+        $stmt = $db->prepare('SELECT * FROM empresa_documentos WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $id]);
+        $r = $stmt->fetch() ?: [];
+        $r['id'] = $id;
+        $r['registro_id'] = $r['registro_id'] !== null ? (int) $r['registro_id'] : null;
+        $r['tamano'] = (int) ($r['tamano'] ?? 0);
+        $r['url'] = self::documentoUrl((string) ($r['archivo'] ?? ''));
+        return $r;
+    }
+
+    public static function obtenerDocumento(int $id): ?array
+    {
+        $db = Database::conectar();
+        self::asegurarTabla($db);
+        $stmt = $db->prepare('SELECT * FROM empresa_documentos WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $id]);
+        $r = $stmt->fetch();
+        if (!$r) return null;
+        $r['id'] = (int) $r['id'];
+        $r['registro_id'] = $r['registro_id'] !== null ? (int) $r['registro_id'] : null;
+        $r['tamano'] = (int) ($r['tamano'] ?? 0);
+        $r['url'] = self::documentoUrl((string) ($r['archivo'] ?? ''));
+        return $r;
+    }
+
+    public static function eliminarDocumento(int $id): void
+    {
+        $doc = self::obtenerDocumento($id);
+        if (!$doc) return;
+        $db = Database::conectar();
+        $stmt = $db->prepare('DELETE FROM empresa_documentos WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        self::eliminarArchivoDocumento((string) ($doc['archivo'] ?? ''));
+    }
+
+    private static function documentoUrl(string $archivo): ?string
+    {
+        $archivo = trim($archivo);
+        if ($archivo === '') return null;
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost:8000';
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        return $scheme . '://' . $host . '/imagenes/' . rawurlencode($archivo);
+    }
+
+    private static function eliminarArchivoDocumento(string $archivo): void
+    {
+        $archivo = trim($archivo);
+        if ($archivo === '') return;
+        if (!preg_match('/^empresa_doc_[a-zA-Z0-9_.-]+$/', $archivo)) return;
+        $ruta = __DIR__ . '/../imagenes/' . $archivo;
+        if (is_file($ruta)) {
+            @unlink($ruta);
+        }
     }
 }

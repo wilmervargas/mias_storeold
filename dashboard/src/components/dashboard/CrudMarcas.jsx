@@ -17,6 +17,7 @@ const CrudMarcas = forwardRef(({ embebido = false }, ref) => {
   const toast = useToast();
 
   const [marcas, setMarcas] = useState([]);
+  const [modelosPorMarca, setModelosPorMarca] = useState({});
   const [cargando, setCargando] = useState(true);
   const [filtros, setFiltros] = useState({ q: '', estatus: '' });
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -32,11 +33,25 @@ const CrudMarcas = forwardRef(({ embebido = false }, ref) => {
     if (qDebounced) params.append('q', qDebounced);
     if (filtros.estatus !== '') params.append('estatus', filtros.estatus);
 
-    const res = await api.get('marcas', params.toString());
+    const [res, resMod] = await Promise.all([
+      api.get('marcas', params.toString()),
+      api.get('modelos'),
+    ]);
     if (res.success) {
       setMarcas(res.datos || []);
     } else {
       toast.error(res.error || 'No se pudieron cargar las marcas');
+    }
+    if (resMod?.success && Array.isArray(resMod.datos)) {
+      const map = resMod.datos.reduce((acc, m) => {
+        const k = String(m.idmarca ?? m.marca_id ?? '');
+        if (!k) return acc;
+        (acc[k] ||= []).push(m.nombre || m.modelo || '');
+        return acc;
+      }, {});
+      setModelosPorMarca(map);
+    } else {
+      setModelosPorMarca({});
     }
     setCargando(false);
   }, [qDebounced, filtros.estatus, toast]);
@@ -153,19 +168,33 @@ const CrudMarcas = forwardRef(({ embebido = false }, ref) => {
   const limpiar = () => setFiltros({ q: '', estatus: '' });
   const hayFiltros = filtros.q !== '' || filtros.estatus !== '';
 
-  const exportar = (tipo) => {
+  const exportar = async (tipo) => {
+    let modPorMarca = modelosPorMarca;
+    try {
+      const resMod = await api.get('modelos');
+      if (resMod?.success && Array.isArray(resMod.datos)) {
+        modPorMarca = resMod.datos.reduce((acc, m) => {
+          const k = String(m.idmarca ?? m.marca_id ?? '');
+          if (!k) return acc;
+          (acc[k] ||= []).push(m.nombre || m.modelo || '');
+          return acc;
+        }, {});
+      }
+    } catch {}
+
     const cols = [
       { header: 'ID', valor: (r) => r.id },
       { header: 'Nombre', valor: (r) => r.nombre },
-      { header: 'Modelos', valor: (r) => r.total_modelos ?? 0 },
+      { header: 'Modelos', valor: (r) => (modPorMarca[String(r.id)] || []).filter(Boolean).join(', ') },
       { header: 'Productos', valor: (r) => r.total_productos ?? 0 },
       { header: 'Estatus', valor: (r) => Number(r.idestatus) === 1 ? 'Activo' : 'Inactivo' },
     ];
     const filtrosRep = [];
     if (filtros.q) filtrosRep.push({ label: 'Búsqueda', value: filtros.q });
     if (filtros.estatus !== '') filtrosRep.push({ label: 'Estatus', value: filtros.estatus === '1' ? 'Activo' : 'Inactivo' });
-    if (tipo === 'excel') exportarExcel({ nombre: 'reporte_marcas', hoja: 'Marcas', columnas: cols, filas: marcas });
-    else exportarPDF({ nombre: 'reporte_marcas', titulo: 'Reporte de Marcas', filtros: filtrosRep, columnas: cols, filas: marcas });
+    const opts = { nombre: 'reporte_marcas', titulo: 'Reporte de Marcas', filtros: filtrosRep, columnas: cols, filas: marcas };
+    if (tipo === 'excel') await exportarExcel({ ...opts, hoja: 'Marcas' });
+    else await exportarPDF(opts);
   };
 
   useImperativeHandle(ref, () => ({ exportar, abrirCrear }), [exportar, abrirCrear]);
@@ -218,7 +247,7 @@ const CrudMarcas = forwardRef(({ embebido = false }, ref) => {
           <>
             <Th>ID</Th>
             <Th>Marca</Th>
-            <Th align="right">Modelos</Th>
+            <Th>Modelos</Th>
             <Th align="right">Productos</Th>
             <Th>Estado</Th>
             <Th align="center">Acciones</Th>
@@ -231,7 +260,7 @@ const CrudMarcas = forwardRef(({ embebido = false }, ref) => {
             <tr key={marca.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
               <Td className="font-mono text-gray-500">#{marca.id}</Td>
               <Td className="font-bold text-white text-sm">{marca.nombre}</Td>
-              <Td align="right" className="text-gray-300">{marca.total_modelos}</Td>
+              <Td className="text-gray-500 dark:text-gray-400 max-w-[260px] truncate" title={(modelosPorMarca[String(marca.id)] || []).join(', ')}>{(modelosPorMarca[String(marca.id)] || []).join(', ') || <span className="text-gray-400">Sin modelos</span>}</Td>
               <Td align="right" className="text-cyan-400 font-bold">{marca.total_productos}</Td>
               <Td><BadgeEstado activo={activa} activoLabel="Activa" inactivoLabel="Inactiva" /></Td>
               <Td align="center"><Acciones>

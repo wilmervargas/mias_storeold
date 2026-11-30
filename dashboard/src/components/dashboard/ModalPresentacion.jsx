@@ -5,6 +5,7 @@ import Modal from '../ui/Modal';
 import Boton from '../ui/Boton';
 import Icono from '../ui/Icono';
 import { Campo, Input, Select } from '../ui/Campo';
+import { parsearNumeroEs, formatearInputNumero } from '../../utils/formato';
 
 const ModalPresentacion = ({ producto, fila, almacen, colores = [], tallas = [], onClose, onGuardado }) => {
   const toast = useToast();
@@ -18,10 +19,10 @@ const ModalPresentacion = ({ producto, fila, almacen, colores = [], tallas = [],
   const [form, setForm] = useState({
     idcolor: fila?.idcolor || 1,
     idtalla: fila?.idtalla || 1,
-    costo: fila?.costo ?? '',
-    precio: fila?.precio ?? '',
-    preciofull: fila?.preciofull ?? '',
-    stock: almacen?.stock ?? fila?.stock ?? '',
+    costo: fila?.costo !== null && fila?.costo !== undefined && fila?.costo !== '' ? formatearInputNumero(fila.costo, { decimales: 2 }) : '',
+    precio: fila?.precio !== null && fila?.precio !== undefined && fila?.precio !== '' ? formatearInputNumero(fila.precio, { decimales: 2 }) : '',
+    preciofull: fila?.preciofull !== null && fila?.preciofull !== undefined && fila?.preciofull !== '' ? formatearInputNumero(fila.preciofull, { decimales: 2 }) : '',
+    stock: (almacen?.stock ?? fila?.stock) !== null && (almacen?.stock ?? fila?.stock) !== undefined && (almacen?.stock ?? fila?.stock) !== '' ? formatearInputNumero(almacen?.stock ?? fila?.stock, { decimales: 0 }) : '',
     codigo_detalle: fila?.codigo_detalle || '',
     codigo_barras: fila?.codigo_barras || '',
     sku_almacen: almacen?.sku_almacen || '',
@@ -38,11 +39,15 @@ const ModalPresentacion = ({ producto, fila, almacen, colores = [], tallas = [],
       toast.error('No se pudo identificar el almacén de esta presentación');
       return;
     }
-    if (form.precio === '' || Number(form.precio) <= 0) {
+    const precioN = parsearNumeroEs(form.precio);
+    const costoN = parsearNumeroEs(form.costo);
+    const precioFullN = parsearNumeroEs(form.preciofull);
+    const stockN = parsearNumeroEs(form.stock);
+    if (form.precio === '' || !Number.isFinite(precioN) || precioN <= 0) {
       toast.error('El precio debe ser mayor a 0');
       return;
     }
-    if (form.stock !== '' && Number(form.stock) < 0) {
+    if (form.stock !== '' && Number.isFinite(stockN) && stockN < 0) {
       toast.error('El stock no puede ser negativo');
       return;
     }
@@ -52,10 +57,10 @@ const ModalPresentacion = ({ producto, fila, almacen, colores = [], tallas = [],
       ubicacion_id: ubicacion?.ubicacion_id || almacen?.ubicacion_preferida_id || null,
       idcolor: Number(form.idcolor || 1),
       idtalla: Number(form.idtalla || 1),
-      costo: form.costo === '' ? 0 : Number(form.costo),
-      precio: Number(form.precio),
-      preciofull: form.preciofull === '' ? Number(form.precio) : Number(form.preciofull),
-      stock: form.stock === '' ? 0 : Number(form.stock),
+      costo: form.costo === '' || !Number.isFinite(costoN) ? 0 : costoN,
+      precio: precioN,
+      preciofull: form.preciofull === '' || !Number.isFinite(precioFullN) ? precioN : precioFullN,
+      stock: form.stock === '' || !Number.isFinite(stockN) ? 0 : stockN,
       codigo_detalle: form.codigo_detalle.trim() || null,
       codigo_barras: form.codigo_barras.trim() || null,
       sku_almacen: form.sku_almacen.trim() || null,
@@ -106,7 +111,7 @@ const ModalPresentacion = ({ producto, fila, almacen, colores = [], tallas = [],
               {almacen?.almacen}
             </span>
             <span>Ubicación: {ubicacion?.ruta || ubicacion?.ubicacion_codigo || 'General'}</span>
-            <span>Stock actual: <strong>{Number(almacen?.stock || 0)}</strong></span>
+            <span>Stock actual: <strong>{Number(almacen?.stock || 0).toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</strong></span>
           </div>
         </div>
 
@@ -135,10 +140,11 @@ const ModalPresentacion = ({ producto, fila, almacen, colores = [], tallas = [],
           </Campo>
           <Campo label="Stock en este almacén" hint="El cambio queda auditado como ajuste de inventario.">
             <Input
-              type="number"
-              min="0"
+              type="text"
+              inputMode="decimal"
               value={form.stock}
               onChange={(e) => set('stock', e.target.value)}
+              onBlur={(e) => set('stock', formatearInputNumero(e.target.value, { decimales: 0 }))}
               placeholder="0"
             />
           </Campo>
@@ -166,30 +172,33 @@ const ModalPresentacion = ({ producto, fila, almacen, colores = [], tallas = [],
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Campo label="Costo ($)">
             <Input
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
+              inputMode="decimal"
               value={form.costo}
               onChange={(e) => set('costo', e.target.value)}
+              onBlur={(e) => set('costo', formatearInputNumero(e.target.value, { decimales: 2 }))}
+              placeholder="0,00"
             />
           </Campo>
           <Campo label="Precio ($)" required>
             <Input
-              type="number"
-              step="0.01"
-              min="0.01"
+              type="text"
+              inputMode="decimal"
               required
               value={form.precio}
               onChange={(e) => set('precio', e.target.value)}
+              onBlur={(e) => set('precio', formatearInputNumero(e.target.value, { decimales: 2 }))}
+              placeholder="0,00"
             />
           </Campo>
           <Campo label="Precio full ($)">
             <Input
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
+              inputMode="decimal"
               value={form.preciofull}
               onChange={(e) => set('preciofull', e.target.value)}
+              onBlur={(e) => set('preciofull', formatearInputNumero(e.target.value, { decimales: 2 }))}
+              placeholder="0,00"
             />
           </Campo>
         </div>

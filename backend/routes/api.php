@@ -487,6 +487,38 @@ if ($metodo === 'DELETE' && ($url === 'empresa/logo' || $url === 'api/empresa/lo
     $ctrlEmp->eliminarLogo();
     exit;
 }
+if ($metodo === 'GET' && ($url === 'empresa/registros-mercantiles' || $url === 'api/empresa/registros-mercantiles')) {
+    $ctrlEmp->listarRegistrosMercantiles();
+    exit;
+}
+if ($metodo === 'POST' && ($url === 'empresa/registros-mercantiles' || $url === 'api/empresa/registros-mercantiles')) {
+    $ctrlEmp->guardarRegistroMercantil();
+    exit;
+}
+if (($metodo === 'PUT' || $metodo === 'POST') && preg_match('#^(?:api/)?empresa/registros-mercantiles/([0-9]+)$#', $url, $m)) {
+    $ctrlEmp->actualizarRegistroMercantil((int) $m[1]);
+    exit;
+}
+if ($metodo === 'DELETE' && preg_match('#^(?:api/)?empresa/registros-mercantiles/([0-9]+)$#', $url, $m)) {
+    $ctrlEmp->eliminarRegistroMercantil((int) $m[1]);
+    exit;
+}
+if ($metodo === 'POST' && preg_match('#^(?:api/)?empresa/registros-mercantiles/([0-9]+)/archivos$#', $url, $m)) {
+    $ctrlEmp->subirArchivoRegistro((int) $m[1]);
+    exit;
+}
+if ($metodo === 'GET' && ($url === 'empresa/documentos-rif' || $url === 'api/empresa/documentos-rif')) {
+    $ctrlEmp->listarDocumentosRif();
+    exit;
+}
+if ($metodo === 'POST' && ($url === 'empresa/documentos-rif' || $url === 'api/empresa/documentos-rif')) {
+    $ctrlEmp->subirDocumentoRif();
+    exit;
+}
+if ($metodo === 'DELETE' && preg_match('#^(?:api/)?empresa/documentos/([0-9]+)$#', $url, $m)) {
+    $ctrlEmp->eliminarDocumento((int) $m[1]);
+    exit;
+}
 
 // ==============================================================
 // 10. RUTA NO ENCONTRADA (404)

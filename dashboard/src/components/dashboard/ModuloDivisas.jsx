@@ -8,6 +8,7 @@ import { BarraFiltros } from '../ui/BarraFiltros';
 import { Campo, Input, Select } from '../ui/Campo';
 import { Acciones, Tabla, Td, Th } from '../ui/Tabla';
 import { exportarExcel, exportarPDF } from '../../utils/reportes';
+import { parsearNumeroEs, formatearInputNumero } from '../../utils/formato';
 
 const MONEDAS = [
   { id: 'USD', label: 'Dólar BCV', fuente: 'bcv' },
@@ -49,7 +50,7 @@ const formVacio = (previas = []) => {
   const usd = previas.find((p) => p.moneda === 'USD');
   return {
     moneda_base: 'USD',
-    tasa: usd?.tasa ?? '',
+    tasa: usd?.tasa !== undefined && usd?.tasa !== null && usd?.tasa !== '' ? formatearInputNumero(usd.tasa, { decimales: 2 }) : '',
     fuente: 'bcv',
     vigente_desde: nowLocalInput(),
   };
@@ -102,7 +103,7 @@ const ModuloDivisas = () => {
     setEditando(null);
     setForm({
       moneda_base: base,
-      tasa: previa?.tasa ?? '',
+      tasa: previa?.tasa !== undefined && previa?.tasa !== null && previa?.tasa !== '' ? formatearInputNumero(previa.tasa, { decimales: 2 }) : '',
       fuente: cfg?.fuente || 'manual',
       vigente_desde: nowLocalInput(),
     });
@@ -113,7 +114,7 @@ const ModuloDivisas = () => {
     setEditando(tasa);
     setForm({
       moneda_base: tasa.moneda_base,
-      tasa: tasa.tasa ?? '',
+      tasa: tasa.tasa !== undefined && tasa.tasa !== null && tasa.tasa !== '' ? formatearInputNumero(tasa.tasa, { decimales: 2 }) : '',
       fuente: tasa.fuente || 'manual',
       vigente_desde: toLocalInput(tasa.vigente_desde),
     });
@@ -127,13 +128,13 @@ const ModuloDivisas = () => {
       ...prev,
       moneda_base,
       fuente: cfg?.fuente || prev.fuente || 'manual',
-      tasa: previa?.tasa ?? prev.tasa ?? '',
+      tasa: (previa?.tasa !== undefined && previa?.tasa !== null && previa?.tasa !== '') ? formatearInputNumero(previa.tasa, { decimales: 2 }) : (prev.tasa ?? ''),
     }));
   };
 
   const guardar = async (e) => {
     e.preventDefault();
-    const tasaNum = Number(form.tasa);
+    const tasaNum = parsearNumeroEs(form.tasa);
     if (!form.moneda_base) return toast.error('Selecciona una moneda.');
     if (!Number.isFinite(tasaNum) || tasaNum <= 0) return toast.error('La tasa debe ser mayor que cero.');
     if (!form.vigente_desde) return toast.error('Indica la fecha y hora de vigencia.');
@@ -311,7 +312,19 @@ const ModuloDivisas = () => {
                 </Select>
               </Campo>
               <Campo label="Tasa (Bs por 1 unidad)" required>
-                <Input required type="number" step="0.01" min="0" value={form.tasa} onChange={(e) => setForm({ ...form, tasa: e.target.value })} placeholder="36.50" />
+                <Input
+                  required
+                  type="text"
+                  inputMode="decimal"
+                  value={form.tasa}
+                  onFocus={(e) => {
+                    const v = String(e.target.value || '');
+                    if (v) setForm((p) => ({ ...p, tasa: v.replace(/\./g, '') }));
+                  }}
+                  onChange={(e) => setForm({ ...form, tasa: e.target.value })}
+                  onBlur={(e) => setForm((p) => ({ ...p, tasa: formatearInputNumero(e.target.value, { decimales: 2 }) }))}
+                  placeholder="0,00"
+                />
               </Campo>
               <Campo label="Fuente" required>
                 <Select required value={form.fuente} onChange={(e) => setForm({ ...form, fuente: e.target.value })}>
@@ -326,7 +339,7 @@ const ModuloDivisas = () => {
               </Campo>
             </div>
             <div className="rounded-xl border border-cyan-200 bg-cyan-50 px-3 py-2 text-[11px] text-cyan-800 dark:border-cyan-500/20 dark:bg-cyan-500/10 dark:text-cyan-200">
-              Se guardará <strong>1 {form.moneda_base} = Bs {fmtMonto(form.tasa || 0)}</strong> ({FUENTE_LABEL[form.fuente] || form.fuente}).
+              Se guardará <strong>1 {form.moneda_base} = Bs {fmtMonto(parsearNumeroEs(form.tasa))}</strong> ({FUENTE_LABEL[form.fuente] || form.fuente}).
             </div>
           </form>
         </Modal>

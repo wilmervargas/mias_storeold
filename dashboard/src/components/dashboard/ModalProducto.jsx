@@ -6,6 +6,7 @@ import Modal from '../ui/Modal';
 import Boton from '../ui/Boton';
 import Icono from '../ui/Icono';
 import { Campo, Input, Select, TextArea } from '../ui/Campo';
+import { parsearNumeroEs, formatearInputNumero, fmtNumero } from '../../utils/formato';
 
 const filaVacia = (defaults = {}) => ({
   _key: `n-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -60,12 +61,12 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
     idmodelo: productoEditar?.idmodelo || '',
     idunidad: productoEditar?.idunidad || 1,
     unidad_medida: productoEditar?.unidad_medida || 'UND',
-    costo: productoEditar?.costo > 0 ? productoEditar.costo : (primeraFila?.costo ?? ''),
-    precio: productoEditar?.precio > 0 ? productoEditar.precio : (primeraFila?.precio ?? ''),
-    preciofull: productoEditar?.preciofull > 0 ? productoEditar.preciofull : (primeraFila?.preciofull ?? ''),
+    costo: productoEditar?.costo > 0 ? formatearInputNumero(productoEditar.costo, { decimales: 2 }) : (primeraFila?.costo > 0 ? formatearInputNumero(primeraFila.costo, { decimales: 2 }) : ''),
+    precio: productoEditar?.precio > 0 ? formatearInputNumero(productoEditar.precio, { decimales: 2 }) : (primeraFila?.precio > 0 ? formatearInputNumero(primeraFila.precio, { decimales: 2 }) : ''),
+    preciofull: productoEditar?.preciofull > 0 ? formatearInputNumero(productoEditar.preciofull, { decimales: 2 }) : (primeraFila?.preciofull > 0 ? formatearInputNumero(primeraFila.preciofull, { decimales: 2 }) : ''),
     stock_inicial: productoEditar?.stock_inicial ?? '',
-    stock_minimo: productoEditar?.stock_minimo ?? 0,
-    stock_maximo: productoEditar?.stock_maximo ?? '',
+    stock_minimo: productoEditar?.stock_minimo !== '' && productoEditar?.stock_minimo != null ? formatearInputNumero(productoEditar.stock_minimo, { decimales: 0, permitirVacio: false }) : formatearInputNumero(0, { decimales: 0, permitirVacio: false }),
+    stock_maximo: productoEditar?.stock_maximo !== '' && productoEditar?.stock_maximo != null ? formatearInputNumero(productoEditar.stock_maximo, { decimales: 0 }) : '',
     imagen: productoEditar?.imagen || 'sin-foto.png',
     idestatus: productoEditar?.idestatus ?? 1,
   });
@@ -343,9 +344,10 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
     }
 
     setGuardando(true);
-    const costo = formData.costo === '' ? 0 : Number(formData.costo);
-    const precio = formData.precio === '' ? 0 : Number(formData.precio);
-    const preciofull = formData.preciofull === '' ? precio : Number(formData.preciofull);
+    const costo = formData.costo === '' ? 0 : (parsearNumeroEs(formData.costo) || 0);
+    const precio = formData.precio === '' ? 0 : (parsearNumeroEs(formData.precio) || 0);
+    const preciofullRaw = parsearNumeroEs(formData.preciofull);
+    const preciofull = formData.preciofull === '' || !Number.isFinite(preciofullRaw) ? precio : preciofullRaw;
 
     if (precio <= 0) {
       alert('Debes indicar un precio mayor a 0.');
@@ -360,8 +362,8 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
       precio,
       preciofull,
       stock_inicial: formData.stock_inicial === '' ? 0 : Number(formData.stock_inicial),
-      stock_minimo: formData.stock_minimo === '' ? 0 : Number(formData.stock_minimo),
-      stock_maximo: formData.stock_maximo === '' ? null : Number(formData.stock_maximo),
+      stock_minimo: formData.stock_minimo === '' ? 0 : (parsearNumeroEs(formData.stock_minimo) ?? 0),
+      stock_maximo: formData.stock_maximo === '' ? null : (Number.isFinite(parsearNumeroEs(formData.stock_maximo)) ? parsearNumeroEs(formData.stock_maximo) : null),
       unidad_medida: abreviaturaUnidad,
       filas: filas.map((f) => ({
         id: f.id || undefined,
@@ -459,19 +461,19 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
 
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             <Campo label="Costo ($)">
-              <Input type="number" step="0.01" min="0" value={formData.costo} onChange={(e) => set('costo', e.target.value)} />
+              <Input type="text" inputMode="decimal" value={formData.costo} onChange={(e) => set('costo', e.target.value)} onBlur={(e) => set('costo', formatearInputNumero(e.target.value, { decimales: 2 }))} placeholder="0,00" />
             </Campo>
             <Campo label="Precio ($)" required>
-              <Input type="number" step="0.01" min="0" required value={formData.precio} onChange={(e) => set('precio', e.target.value)} />
+              <Input type="text" inputMode="decimal" required value={formData.precio} onChange={(e) => set('precio', e.target.value)} onBlur={(e) => set('precio', formatearInputNumero(e.target.value, { decimales: 2 }))} placeholder="0,00" />
             </Campo>
             <Campo label="Precio especial ($)">
-              <Input type="number" step="0.01" min="0" value={formData.preciofull} onChange={(e) => set('preciofull', e.target.value)} />
+              <Input type="text" inputMode="decimal" value={formData.preciofull} onChange={(e) => set('preciofull', e.target.value)} onBlur={(e) => set('preciofull', formatearInputNumero(e.target.value, { decimales: 2 }))} placeholder="0,00" />
             </Campo>
             <Campo label="Stock mínimo">
-              <Input type="number" min="0" value={formData.stock_minimo} onChange={(e) => set('stock_minimo', e.target.value)} />
+              <Input type="text" inputMode="numeric" value={formData.stock_minimo} onChange={(e) => set('stock_minimo', e.target.value)} onBlur={(e) => set('stock_minimo', formatearInputNumero(e.target.value, { decimales: 0, permitirVacio: false }))} placeholder="0" />
             </Campo>
             <Campo label="Stock máximo">
-              <Input type="number" min="0" value={formData.stock_maximo} onChange={(e) => set('stock_maximo', e.target.value)} placeholder="Sin límite" />
+              <Input type="text" inputMode="numeric" value={formData.stock_maximo} onChange={(e) => set('stock_maximo', e.target.value)} onBlur={(e) => set('stock_maximo', formatearInputNumero(e.target.value, { decimales: 0 }))} placeholder="Sin límite" />
             </Campo>
           </div>
 

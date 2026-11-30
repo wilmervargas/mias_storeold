@@ -106,7 +106,7 @@ export default function ModalProducto({ producto, onClose }) {
                                 </div>
                                 {ahorro > 0 && (
                                     <span className="mt-1 block text-[11px] font-semibold text-sage-500 dark:text-emerald-300">
-                                        🌸 Ahorras ${Number(ahorro).toFixed(2)} con Mia&apos;s Store
+                                        🌸 Ahorras ${Number(ahorro).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} con Mia&apos;s Store
                                     </span>
                                 )}
                             </div>

@@ -10,7 +10,7 @@ import { BarraFiltros, Buscador } from '../ui/BarraFiltros';
 import { Campo, Input, Select } from '../ui/Campo';
 import { Acciones, Tabla, Td, Th } from '../ui/Tabla';
 import { exportarExcel, exportarPDF } from '../../utils/reportes';
-import { fmtNumero } from '../../utils/formato';
+import { fmtNumero, parsearNumeroEs, formatearInputNumero } from '../../utils/formato';
 
 const TIPOS = [
   { id: 'entrada', label: 'Entrada', signo: '+' },
@@ -140,7 +140,7 @@ const CrudInventario = () => {
       tipo: form.tipo,
       producto_id: Number(form.producto_id),
       cantidad: Number(form.cantidad),
-      costo_unitario: form.costo_unitario || null,
+      costo_unitario: form.costo_unitario !== '' ? (parsearNumeroEs(form.costo_unitario) ?? null) : null,
       referencia: form.referencia || null,
       motivo: form.motivo || null,
     };
@@ -413,12 +413,12 @@ const CrudInventario = () => {
               </Campo>
               <Campo label="Costo unitario">
                 <Input
-                  type="number"
-                  step="0.01"
-                  min="0"
+                  type="text"
+                  inputMode="decimal"
                   value={form.costo_unitario}
                   onChange={(e) => set('costo_unitario', e.target.value)}
-                  placeholder="0.00"
+                  onBlur={(e) => set('costo_unitario', formatearInputNumero(e.target.value, { decimales: 2 }))}
+                  placeholder="0,00"
                 />
               </Campo>
               <Campo label="Referencia">
