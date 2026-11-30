@@ -83,12 +83,21 @@ class Almacen
         ]);
         $id = (int) $db->lastInsertId();
 
-        // Todo almacen nace con una ubicacion General para poder recibir stock.
+        // Todo almacen nace con una ubicacion General protegida para poder recibir stock.
+        $tipoGeneral = $db->query(
+            "SELECT id FROM tipos_ubicacion
+             WHERE prefijo = 'GEN' OR nombre = 'General'
+             ORDER BY (prefijo = 'GEN') DESC, id ASC
+             LIMIT 1"
+        )->fetchColumn();
+        $tipoGeneralId = $tipoGeneral !== false ? (int) $tipoGeneral : 1;
+
         $stmt = $db->prepare(
-            "INSERT INTO ubicaciones (almacen_id, padre_id, idtipo_ubicacion, codigo, nombre, ruta, profundidad, idestatus)
-             VALUES (:almacen, NULL, 1, 'GEN', 'General', 'GEN', 0, 1)"
+            "INSERT INTO ubicaciones
+                (almacen_id, padre_id, idtipo_ubicacion, codigo, nombre, ruta, ruta_nombre, profundidad, es_default, idestatus)
+             VALUES (:almacen, NULL, :tipo, 'GEN', 'General', 'GEN', 'General', 0, 1, 1)"
         );
-        $stmt->execute([':almacen' => $id]);
+        $stmt->execute([':almacen' => $id, ':tipo' => $tipoGeneralId]);
 
         return $id;
     }

@@ -38,7 +38,7 @@ export const GRUPOS_MENU = [
     title: 'Almacén',
     items: [
       { id: 'almacenes', label: 'Almacenes', icono: 'almacen', hint: 'Centros de almacenamiento' },
-      { id: 'ubicaciones', label: 'Ubicaciones', icono: 'ubicacion', hint: 'Pasillos, estantes y zonas' },
+      { id: 'ubicaciones', label: 'Ubicaciones', icono: 'ubicacion', hint: 'Áreas, zonas, pasillos, estantes y más' },
     ],
   },
   {

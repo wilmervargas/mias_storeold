@@ -9,6 +9,7 @@ import Icono from '../ui/Icono';
 import { BarraFiltros, Buscador } from '../ui/BarraFiltros';
 import { Campo, Input, Select } from '../ui/Campo';
 import { Acciones, Tabla, Td, Th } from '../ui/Tabla';
+import SelectorUbicacion from '../ui/SelectorUbicacion';
 import { exportarExcel, exportarPDF } from '../../utils/reportes';
 import { fmtNumero, parsearNumeroEs, formatearInputNumero } from '../../utils/formato';
 
@@ -46,7 +47,8 @@ const CrudInventario = () => {
   const [ubicacionesOrigen, setUbicacionesOrigen] = useState([]);
   const [ubicacionesDestino, setUbicacionesDestino] = useState([]);
   const [ubicacionesEditar, setUbicacionesEditar] = useState([]);
-  const [filtros, setFiltros] = useState({ almacen: '', q: '', solo_con_stock: '1' });
+  const [ubicacionesFiltro, setUbicacionesFiltro] = useState([]);
+  const [filtros, setFiltros] = useState({ almacen: '', ubicacion: '', q: '', solo_con_stock: '1' });
   const [cargando, setCargando] = useState(true);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [form, setForm] = useState(formVacio);
@@ -68,6 +70,7 @@ const CrudInventario = () => {
     const params = new URLSearchParams();
     if (qDebounced) params.append('q', qDebounced);
     if (filtros.almacen !== '') params.append('almacen', filtros.almacen);
+    if (filtros.ubicacion !== '') params.append('ubicacion', filtros.ubicacion);
     if (filtros.solo_con_stock !== '') params.append('solo_con_stock', filtros.solo_con_stock);
 
     const res = await api.get('inventario', params.toString());
@@ -77,9 +80,18 @@ const CrudInventario = () => {
       toast.error(res.error || 'No se pudo cargar el inventario');
     }
     setCargando(false);
-  }, [qDebounced, filtros.almacen, filtros.solo_con_stock, toast]);
+  }, [qDebounced, filtros.almacen, filtros.ubicacion, filtros.solo_con_stock, toast]);
 
   useEffect(() => { cargar(); }, [cargar]);
+
+  useEffect(() => {
+    if (!filtros.almacen) { setUbicacionesFiltro([]); return; }
+    let activo = true;
+    api.get('ubicaciones', `almacen=${filtros.almacen}`).then((r) => {
+      if (activo && r.success) setUbicacionesFiltro(r.datos || []);
+    });
+    return () => { activo = false; };
+  }, [filtros.almacen]);
 
   useEffect(() => {
     if (!form.almacen_origen_id) { setUbicacionesOrigen([]); return; }
@@ -210,7 +222,7 @@ const CrudInventario = () => {
   const eliminarRegistro = async (item) => {
     const ok = await confirmar({
       titulo: 'Eliminar registro de inventario',
-      mensaje: `¿Deseas eliminar el registro de "${item.producto}" en ${item.ruta || item.ubicacion_codigo || 'la ubicación'}?`,
+      mensaje: `¿Deseas eliminar el registro de "${item.producto}" en ${item.ruta_nombre || item.ruta || item.ubicacion_codigo || 'la ubicación'}?`,
       variante: 'peligro',
       textoConfirmar: 'Sí, eliminar',
       detalle: [
@@ -229,8 +241,8 @@ const CrudInventario = () => {
     cargar();
   };
 
-  const limpiar = () => setFiltros({ almacen: '', q: '', solo_con_stock: '1' });
-  const hayFiltros = filtros.q !== '' || filtros.almacen !== '' || filtros.solo_con_stock !== '1';
+  const limpiar = () => setFiltros({ almacen: '', ubicacion: '', q: '', solo_con_stock: '1' });
+  const hayFiltros = filtros.q !== '' || filtros.almacen !== '' || filtros.ubicacion !== '' || filtros.solo_con_stock !== '1';
 
   const exportar = (tipo) => {
     const cols = [
@@ -241,7 +253,7 @@ const CrudInventario = () => {
       { header: 'Categoría', valor: (r) => r.categoria || '' },
       { header: 'Marca', valor: (r) => r.marca || '' },
       { header: 'Almacén', valor: (r) => r.almacen_codigo || '' },
-      { header: 'Ubicación', valor: (r) => r.ruta || '' },
+      { header: 'Ubicación', valor: (r) => r.ruta_nombre || r.ruta || '' },
       { header: 'Tipo', valor: (r) => r.tipo_ubicacion || '' },
       { header: 'Cantidad', valor: (r) => r.cantidad },
       { header: 'Stock total', valor: (r) => r.stock_total ?? '' },
@@ -249,6 +261,7 @@ const CrudInventario = () => {
     const filtrosRep = [];
     if (filtros.q) filtrosRep.push({ label: 'Búsqueda', value: filtros.q });
     if (filtros.almacen) filtrosRep.push({ label: 'Almacén', value: almacenes.find((a) => String(a.id) === String(filtros.almacen))?.codigo || filtros.almacen });
+    if (filtros.ubicacion) filtrosRep.push({ label: 'Ubicación', value: ubicacionesFiltro.find((u) => String(u.id) === String(filtros.ubicacion))?.ruta_nombre || filtros.ubicacion });
     filtrosRep.push({ label: 'Solo con stock', value: filtros.solo_con_stock === '1' ? 'Sí' : 'No' });
     if (tipo === 'excel') exportarExcel({ nombre: 'reporte_inventario', hoja: 'Inventario', columnas: cols, filas: inventario });
     else exportarPDF({ nombre: 'reporte_inventario', titulo: 'Reporte de Inventario', filtros: filtrosRep, columnas: cols, filas: inventario });
@@ -292,12 +305,20 @@ const CrudInventario = () => {
         />
         <Select
           value={filtros.almacen}
-          onChange={(e) => setFiltros({ ...filtros, almacen: e.target.value })}
+          onChange={(e) => setFiltros({ ...filtros, almacen: e.target.value, ubicacion: '' })}
           className="md:w-52"
         >
           <option value="">Todos los almacenes</option>
           {almacenes.map((a) => <option key={a.id} value={a.id}>{a.codigo} · {a.nombre}</option>)}
         </Select>
+        <SelectorUbicacion
+          ubicaciones={ubicacionesFiltro}
+          value={filtros.ubicacion}
+          onChange={(e) => setFiltros({ ...filtros, ubicacion: e.target.value })}
+          vacio={filtros.almacen ? 'Todas las ubicaciones' : 'Elige un almacén primero'}
+          disabled={!filtros.almacen}
+          className="md:w-64"
+        />
         <label className="flex items-center gap-2 px-3 py-2.5 bg-gray-950 border border-gray-800 rounded-xl text-[11px] text-gray-300 cursor-pointer">
           <input
             type="checkbox"
@@ -345,7 +366,10 @@ const CrudInventario = () => {
             {g.filas.map((item) => (
               <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
                 <Td className="text-gray-300">{item.almacen_codigo} {item.almacen ? <span className="text-gray-500 text-[10px]">{item.almacen}</span> : null}</Td>
-                <Td className="font-mono text-[10px] text-gray-400">{item.ruta || item.ubicacion_codigo || '—'}</Td>
+                <Td>
+                  <div className="text-[11px] font-semibold text-gray-700 dark:text-gray-300">{item.ruta_nombre || item.ruta || item.ubicacion_codigo || '—'}</div>
+                  <div className="font-mono text-[9px] text-gray-500">{item.ruta || item.ubicacion_codigo || ''}</div>
+                </Td>
                 <Td className="text-gray-400">{item.tipo_ubicacion || '—'}</Td>
                 <Td className="text-[10px] text-gray-500">{item.lote || '—'}{item.fecha_vencimiento ? ` / ${item.fecha_vencimiento}` : ''}</Td>
                 <Td align="right" className={`font-bold ${Number(item.cantidad) === 0 ? 'text-rose-400' : 'text-white'}`}>
@@ -452,14 +476,14 @@ const CrudInventario = () => {
                     <option value="">Almacén...</option>
                     {almacenes.map((a) => <option key={a.id} value={a.id}>{a.codigo}</option>)}
                   </Select>
-                  <Select
-                    disabled={!requiereOrigen}
+                  <SelectorUbicacion
+                    ubicaciones={ubicacionesOrigen}
                     value={form.ubicacion_origen_id}
                     onChange={(e) => set('ubicacion_origen_id', e.target.value)}
-                  >
-                    <option value="">Ubicación general</option>
-                    {ubicacionesOrigen.map((u) => <option key={u.id} value={u.id}>{u.ruta}</option>)}
-                  </Select>
+                    vacio="Ubicación general"
+                    mostrarStock
+                    disabled={!requiereOrigen}
+                  />
                 </div>
               </div>
 
@@ -477,14 +501,14 @@ const CrudInventario = () => {
                     <option value="">Almacén...</option>
                     {almacenes.map((a) => <option key={a.id} value={a.id}>{a.codigo}</option>)}
                   </Select>
-                  <Select
-                    disabled={!requiereDestino}
+                  <SelectorUbicacion
+                    ubicaciones={ubicacionesDestino}
                     value={form.ubicacion_destino_id}
                     onChange={(e) => set('ubicacion_destino_id', e.target.value)}
-                  >
-                    <option value="">Ubicación general</option>
-                    {ubicacionesDestino.map((u) => <option key={u.id} value={u.id}>{u.ruta}</option>)}
-                  </Select>
+                    vacio="Ubicación general"
+                    mostrarStock
+                    disabled={!requiereDestino}
+                  />
                 </div>
               </div>
             </div>
@@ -531,10 +555,14 @@ const CrudInventario = () => {
                 </Select>
               </Campo>
               <Campo label="Ubicación" required>
-                <Select required value={formEditar.ubicacion_id} onChange={(e) => setFormEditar({ ...formEditar, ubicacion_id: e.target.value })}>
-                  <option value="">Selecciona ubicación...</option>
-                  {ubicacionesEditar.map((u) => <option key={u.id} value={u.id}>{u.ruta}</option>)}
-                </Select>
+                <SelectorUbicacion
+                  ubicaciones={ubicacionesEditar}
+                  value={formEditar.ubicacion_id}
+                  onChange={(e) => setFormEditar({ ...formEditar, ubicacion_id: e.target.value })}
+                  vacio="Selecciona ubicación..."
+                  mostrarStock
+                  required
+                />
               </Campo>
               <Campo label="Cantidad" required>
                 <Input type="number" min="0" required value={formEditar.cantidad} onChange={(e) => setFormEditar({ ...formEditar, cantidad: e.target.value })} />

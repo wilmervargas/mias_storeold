@@ -311,7 +311,7 @@ export default function ModalDetalleProducto({ producto, onClose }) {
                           <td className="px-3 py-2.5"><TallaBadge value={f.talla || f.talla_nombre} /></td>
                           <td className="px-3 py-2.5">
                             <div className="font-semibold text-gray-800 dark:text-gray-100">{txt(alm.nombre || alm.codigo || f.almacen_nombre || f.almacen_id)}</div>
-                            <div className="text-[10px] text-gray-500">{txt(ubi.codigo || ubi.ruta || f.ubicacion_codigo || f.ubicacion_id)}</div>
+                            <div className="text-[10px] text-gray-500">{txt(ubi.ruta_nombre || ubi.ruta || ubi.codigo || f.ubicacion_codigo || f.ubicacion_id)}</div>
                           </td>
                           <td className="px-3 py-2.5 text-right">{f.costo != null ? fmt(f.costo) : '—'}</td>
                           <td className="px-3 py-2.5 text-right font-semibold text-gray-900 dark:text-white">{f.precio != null ? fmt(f.precio) : '—'}</td>
@@ -346,7 +346,7 @@ export default function ModalDetalleProducto({ producto, onClose }) {
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
                         <div><p className="text-gray-400 uppercase font-bold text-[10px]">Almacén</p><p className="font-semibold text-gray-800 dark:text-gray-100 break-words">{txt(alm.nombre || alm.codigo || f.almacen_nombre || f.almacen_id)}</p></div>
-                        <div><p className="text-gray-400 uppercase font-bold text-[10px]">Ubicación</p><p className="font-semibold text-gray-800 dark:text-gray-100 break-words">{txt(ubi.codigo || ubi.ruta || f.ubicacion_codigo || f.ubicacion_id)}</p></div>
+                        <div><p className="text-gray-400 uppercase font-bold text-[10px]">Ubicación</p><p className="font-semibold text-gray-800 dark:text-gray-100 break-words">{txt(ubi.ruta_nombre || ubi.ruta || ubi.codigo || f.ubicacion_codigo || f.ubicacion_id)}</p></div>
                         <div><p className="text-gray-400 uppercase font-bold text-[10px]">Costo</p><p className="font-semibold">{f.costo != null ? `Bs ${fmt(f.costo)}` : '—'}</p></div>
                         <div><p className="text-gray-400 uppercase font-bold text-[10px]">Precio</p><p className="font-semibold">{f.precio != null ? `Bs ${fmt(f.precio)}` : '—'}</p></div>
                         <div><p className="text-gray-400 uppercase font-bold text-[10px]">P. Full</p><p className="font-semibold">{f.preciofull != null ? `Bs ${fmt(f.preciofull)}` : '—'}</p></div>

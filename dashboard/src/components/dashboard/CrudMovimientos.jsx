@@ -78,8 +78,8 @@ const CrudMovimientos = () => {
       { header: 'SKU', valor: (r) => r.sku_base || '' },
       { header: 'Producto', valor: (r) => r.producto || '' },
       { header: 'Descripción', valor: (r) => r.descripcion || '' },
-      { header: 'Origen', valor: (r) => r.almacen_origen ? `${r.almacen_origen}${r.ubicacion_origen ? ' / ' + r.ubicacion_origen : ''}` : '' },
-      { header: 'Destino', valor: (r) => r.almacen_destino ? `${r.almacen_destino}${r.ubicacion_destino ? ' / ' + r.ubicacion_destino : ''}` : '' },
+      { header: 'Origen', valor: (r) => r.almacen_origen ? `${r.almacen_origen}${(r.ubicacion_origen_nombre || r.ubicacion_origen) ? ' / ' + (r.ubicacion_origen_nombre || r.ubicacion_origen) : ''}` : '' },
+      { header: 'Destino', valor: (r) => r.almacen_destino ? `${r.almacen_destino}${(r.ubicacion_destino_nombre || r.ubicacion_destino) ? ' / ' + (r.ubicacion_destino_nombre || r.ubicacion_destino) : ''}` : '' },
       { header: 'Cantidad', valor: (r) => r.cantidad },
       { header: 'Costo unit.', valor: (r) => r.costo_unitario ?? '' },
       { header: 'Referencia', valor: (r) => r.referencia || '' },
@@ -201,10 +201,10 @@ const CrudMovimientos = () => {
               <span className="block font-mono text-[10px] text-gray-500">SKU: {m.sku_base || '—'}</span>
             </Td>
             <Td className="text-[10px] text-gray-400">
-              {m.almacen_origen ? `${m.almacen_origen}${m.ubicacion_origen ? ' / ' + m.ubicacion_origen : ''}` : '—'}
+              {m.almacen_origen ? `${m.almacen_origen}${(m.ubicacion_origen_nombre || m.ubicacion_origen) ? ' / ' + (m.ubicacion_origen_nombre || m.ubicacion_origen) : ''}` : '—'}
             </Td>
             <Td className="text-[10px] text-gray-400">
-              {m.almacen_destino ? `${m.almacen_destino}${m.ubicacion_destino ? ' / ' + m.ubicacion_destino : ''}` : '—'}
+              {m.almacen_destino ? `${m.almacen_destino}${(m.ubicacion_destino_nombre || m.ubicacion_destino) ? ' / ' + (m.ubicacion_destino_nombre || m.ubicacion_destino) : ''}` : '—'}
             </Td>
             <Td align="right" className="font-bold text-gray-900 dark:text-white">{fmtNumero(m.cantidad)}</Td>
             <Td align="right" className="text-amber-400 font-mono">

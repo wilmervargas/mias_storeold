@@ -193,7 +193,7 @@ export default function ModalVerProducto({ producto, onClose }) {
                     <tbody>
                       {grupos.flatMap((g) => g.items.map((f, i) => {
                         const ubics = Array.isArray(f.ubicaciones) ? f.ubicaciones : (f.ubicacion ? [f.ubicacion] : []);
-                        const ubicCod = [...new Set(ubics.map((u) => u.ubicacion_codigo || u.codigo || u.ruta).filter(Boolean))].join(', ') || f.ubicacion_codigo || f.ubicacion?.codigo || '-';
+                        const ubicCod = [...new Set(ubics.map((u) => u.ruta_nombre || u.ruta || u.ubicacion_codigo || u.codigo).filter(Boolean))].join(', ') || f.ubicacion_codigo || f.ubicacion?.codigo || '-';
                         const stockFila = Number(f.stock ?? 0);
                         const almLabel = g.almacen?.codigo || g.almacen?.almacen_codigo || f.almacen_codigo || g.almacen?.nombre || (g.key === 'sin' ? 'Sin almacén' : `Almacén ${g.key}`);
                         return (

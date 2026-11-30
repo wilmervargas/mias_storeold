@@ -22,7 +22,7 @@ class Inventario
              FROM ubicaciones u
              JOIN tipos_ubicacion t ON t.id = u.idtipo_ubicacion
              WHERE u.almacen_id = :a AND u.idestatus = 1
-             ORDER BY (t.nombre = 'General') DESC, u.profundidad ASC, u.id ASC
+             ORDER BY u.es_default DESC, (t.nombre = 'General') DESC, u.profundidad ASC, u.id ASC
              LIMIT 1"
         );
         $stmt->execute([':a' => $almacenId]);
@@ -261,7 +261,7 @@ class Inventario
                        p.stock AS stock_total, p.costo, p.precio,
                        c.nombre AS categoria, ma.nombre AS marca, um.abreviatura AS unidad,
                        a.id AS almacen_id, a.codigo AS almacen_codigo, a.nombre AS almacen,
-                       u.codigo AS ubicacion_codigo, u.ruta,
+                       u.codigo AS ubicacion_codigo, u.ruta, u.ruta_nombre, u.profundidad,
                        t.nombre AS tipo_ubicacion
                 FROM inventario i
                 JOIN productos p ON p.id = i.producto_id
@@ -279,8 +279,19 @@ class Inventario
             $params[':alm'] = (int) $f['almacen'];
         }
         if (!empty($f['ubicacion'])) {
-            $sql .= " AND u.id = :ubi";
-            $params[':ubi'] = (int) $f['ubicacion'];
+            // Incluye la ubicacion elegida y todo su subarbol (direccion fisica completa).
+            $ubiId = (int) $f['ubicacion'];
+            $stmtUbi = $db->prepare("SELECT ruta FROM ubicaciones WHERE id = :id LIMIT 1");
+            $stmtUbi->execute([':id' => $ubiId]);
+            $rutaUbi = $stmtUbi->fetchColumn();
+            if ($rutaUbi !== false && $rutaUbi !== null && $rutaUbi !== '') {
+                $sql .= " AND (u.id = :ubi OR u.ruta LIKE :ubi_ruta)";
+                $params[':ubi'] = $ubiId;
+                $params[':ubi_ruta'] = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $rutaUbi) . '/%';
+            } else {
+                $sql .= " AND u.id = :ubi";
+                $params[':ubi'] = $ubiId;
+            }
         }
         if (!empty($f['producto'])) {
             $sql .= " AND p.id = :prod";
@@ -307,7 +318,8 @@ class Inventario
         $db = Database::conectar();
         $sql = "SELECT mi.*, p.nombre AS producto, p.sku_base, p.codigo_producto, p.descripcion,
                        ao.codigo AS almacen_origen, ad.codigo AS almacen_destino,
-                       uo.codigo AS ubicacion_origen, ud.codigo AS ubicacion_destino
+                       uo.codigo AS ubicacion_origen, uo.ruta_nombre AS ubicacion_origen_nombre,
+                       ud.codigo AS ubicacion_destino, ud.ruta_nombre AS ubicacion_destino_nombre
                 FROM movimientos_inventario mi
                 JOIN productos p ON p.id = mi.producto_id
                 LEFT JOIN almacenes ao ON ao.id = mi.almacen_origen_id

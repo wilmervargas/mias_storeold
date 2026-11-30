@@ -110,7 +110,7 @@ const ModalPresentacion = ({ producto, fila, almacen, colores = [], tallas = [],
               <strong>{almacen?.codigo || '—'}</strong>
               {almacen?.almacen}
             </span>
-            <span>Ubicación: {ubicacion?.ruta || ubicacion?.ubicacion_codigo || 'General'}</span>
+            <span>Ubicación: {ubicacion?.ruta_nombre || ubicacion?.ruta || ubicacion?.ubicacion_codigo || 'General'}</span>
             <span>Stock actual: <strong>{Number(almacen?.stock || 0).toLocaleString('es-VE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</strong></span>
           </div>
         </div>

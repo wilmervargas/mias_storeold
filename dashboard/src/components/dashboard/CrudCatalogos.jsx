@@ -256,7 +256,10 @@ const CrudCatalogos = ({ tabFijo = null }) => {
     const cols = [
       { header: 'ID', valor: (r) => r.id },
       { header: 'Nombre', valor: (r) => r.nombre },
-      ...(tab === 'colores' ? [{ header: 'Hex', valor: (r) => r.codigo_hex || '' }] : []),
+      ...(tab === 'colores' ? [
+        { header: 'Color', valor: () => '', fondo: (r) => r.codigo_hex || '' },
+        { header: 'Hex', valor: (r) => r.codigo_hex || '' },
+      ] : []),
       ...(tab === 'tallas' ? [{ header: 'Tipo', valor: (r) => r.tipo || '' }, { header: 'Orden', valor: (r) => r.orden ?? '' }] : []),
       ...(tab === 'unidades' ? [{ header: 'Abreviatura', valor: (r) => r.abreviatura || '' }] : []),
       { header: 'Estatus', valor: (r) => Number(r.idestatus) === 1 ? 'Activo' : 'Inactivo' },

@@ -564,7 +564,7 @@ const CrudProductos = () => {
                             const ubics = Array.isArray(item.fila?.ubicaciones)
                               ? item.fila.ubicaciones.filter((u) => !grupo.almacen?.almacen_id || Number(u.almacen_id) === Number(grupo.almacen.almacen_id))
                               : [];
-                            const ubicCod = [...new Set(ubics.map((u) => u.ubicacion_codigo || u.codigo).filter(Boolean))].join(', ');
+                            const ubicCod = [...new Set(ubics.map((u) => u.ruta_nombre || u.ruta || u.ubicacion_codigo || u.codigo).filter(Boolean))].join(', ');
                             return (
                               <div key={`${producto.id}-${item.fila.id}-${grupo.key}-u-${iIdx}`} className={`min-h-[20px] flex flex-col justify-center ${iIdx > 0 ? '' : ''}`}>
                                 <span className="font-mono text-[10px] text-gray-600 dark:text-gray-300">{ubicCod || '-'}</span>

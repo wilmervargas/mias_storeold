@@ -6,6 +6,7 @@ import Modal from '../ui/Modal';
 import Boton from '../ui/Boton';
 import Icono from '../ui/Icono';
 import { Campo, Input, Select, TextArea } from '../ui/Campo';
+import SelectorUbicacion from '../ui/SelectorUbicacion';
 import { parsearNumeroEs, formatearInputNumero, fmtNumero } from '../../utils/formato';
 
 const filaVacia = (defaults = {}) => ({
@@ -592,10 +593,13 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
                       </Select>
                     </Campo>
                     <Campo label="Ubicación" hint="Vacío = ubicación General">
-                      <Select value={fila.ubicacion_id} onChange={(e) => setFila(fila._key, 'ubicacion_id', e.target.value)}>
-                        <option value="">General del almacén</option>
-                        {ubicaciones.map((u) => <option key={u.id} value={u.id}>{u.ruta}</option>)}
-                      </Select>
+                      <SelectorUbicacion
+                        ubicaciones={ubicaciones}
+                        value={fila.ubicacion_id}
+                        onChange={(e) => setFila(fila._key, 'ubicacion_id', e.target.value)}
+                        vacio="General del almacén"
+                        mostrarStock
+                      />
                     </Campo>
                     <Campo label="Color">
                       <div className="flex items-center gap-2">
@@ -710,10 +714,13 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
                 </Select>
               </Campo>
               <Campo label={['transferencia','migracion'].includes(ajuste.concepto) ? 'Ubicación origen' : 'Ubicación'}>
-                <Select value={ajuste.ubicacion_id} onChange={(e) => setAjuste((p) => ({ ...p, ubicacion_id: e.target.value }))}>
-                  <option value="">Automática</option>
-                  {(ubicacionesPorAlmacen[ajuste.almacen_id] || []).map((u) => <option key={u.id} value={u.id}>{u.codigo}</option>)}
-                </Select>
+                <SelectorUbicacion
+                  ubicaciones={ubicacionesPorAlmacen[ajuste.almacen_id] || []}
+                  value={ajuste.ubicacion_id}
+                  onChange={(e) => setAjuste((p) => ({ ...p, ubicacion_id: e.target.value }))}
+                  vacio="Automática"
+                  mostrarStock
+                />
               </Campo>
               {['transferencia','migracion'].includes(ajuste.concepto) && (
                 <>
@@ -726,10 +733,13 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
                     </Select>
                   </Campo>
                   <Campo label="Ubicación destino">
-                    <Select value={ajuste.ubicacion_destino_id || ''} onChange={(e) => setAjuste((p) => ({ ...p, ubicacion_destino_id: e.target.value }))}>
-                      <option value="">Automática</option>
-                      {(ubicacionesPorAlmacen[ajuste.almacen_destino_id] || []).map((u) => <option key={u.id} value={u.id}>{u.codigo}</option>)}
-                    </Select>
+                    <SelectorUbicacion
+                      ubicaciones={ubicacionesPorAlmacen[ajuste.almacen_destino_id] || []}
+                      value={ajuste.ubicacion_destino_id || ''}
+                      onChange={(e) => setAjuste((p) => ({ ...p, ubicacion_destino_id: e.target.value }))}
+                      vacio="Automática"
+                      mostrarStock
+                    />
                   </Campo>
                 </>
               )}

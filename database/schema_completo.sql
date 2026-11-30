@@ -437,11 +437,33 @@ CREATE TABLE IF NOT EXISTS `tipos_ubicacion` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `nombre` varchar(50) NOT NULL,
   `idestatus` int(11) NOT NULL DEFAULT 1,
+  `orden` int(11) NOT NULL DEFAULT 0,
+  `prefijo` varchar(5) DEFAULT NULL,
+  `descripcion` varchar(120) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_tipo_ubicacion_nombre` (`nombre`),
   KEY `fk_tipo_ubicacion_estatus` (`idestatus`),
+  KEY `idx_tipo_ubicacion_orden` (`orden`),
   CONSTRAINT `fk_tipo_ubicacion_estatus` FOREIGN KEY (`idestatus`) REFERENCES `estatus` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Niveles fisicos sugeridos (idempotente por nombre unico).
+INSERT INTO `tipos_ubicacion` (`nombre`, `idestatus`, `orden`, `prefijo`, `descripcion`) VALUES
+('General',  1, 0, 'GEN', 'Cajon por defecto del almacen'),
+('Area',     1, 1, 'ARE', 'Area o departamento'),
+('Zona',     1, 2, 'ZON', 'Zona dentro del area'),
+('Sector',   1, 3, 'SEC', 'Subdivision de la zona'),
+('Pasillo',  1, 4, 'PAS', 'Pasillo de circulacion'),
+('Estante',  1, 5, 'EST', 'Estanteria o mueble'),
+('Nivel',    1, 6, 'NIV', 'Nivel o repisa'),
+('Posicion', 1, 7, 'POS', 'Posicion exacta'),
+('Caja',     1, 8, 'CAJ', 'Caja o contenedor'),
+('Vitrina',  1, 9, 'VIT', 'Vitrina o exhibicion')
+ON DUPLICATE KEY UPDATE
+  `idestatus` = VALUES(`idestatus`),
+  `orden` = VALUES(`orden`),
+  `prefijo` = VALUES(`prefijo`),
+  `descripcion` = VALUES(`descripcion`);
 
 -- --------------------------------------------------------
 -- Tabla: ubicaciones
@@ -454,7 +476,9 @@ CREATE TABLE IF NOT EXISTS `ubicaciones` (
   `codigo` varchar(50) NOT NULL,
   `nombre` varchar(100) NOT NULL,
   `ruta` varchar(255) NOT NULL,
+  `ruta_nombre` varchar(500) DEFAULT NULL,
   `profundidad` tinyint(4) NOT NULL DEFAULT 0,
+  `es_default` tinyint(1) NOT NULL DEFAULT 0,
   `idestatus` int(11) NOT NULL DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -463,6 +487,7 @@ CREATE TABLE IF NOT EXISTS `ubicaciones` (
   KEY `idx_ubicacion_padre` (`padre_id`),
   KEY `idx_ubicacion_tipo` (`idtipo_ubicacion`),
   KEY `idx_ubicacion_estatus` (`idestatus`),
+  KEY `idx_ubicacion_ruta` (`ruta`),
   CONSTRAINT `fk_ubicacion_almacen` FOREIGN KEY (`almacen_id`) REFERENCES `almacenes` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_ubicacion_estatus` FOREIGN KEY (`idestatus`) REFERENCES `estatus` (`id`),
   CONSTRAINT `fk_ubicacion_padre` FOREIGN KEY (`padre_id`) REFERENCES `ubicaciones` (`id`),

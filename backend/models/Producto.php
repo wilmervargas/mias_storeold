@@ -145,7 +145,7 @@ class Producto
         $db = Database::conectar();
         $stmt = $db->prepare(
             "SELECT i.id, i.ubicacion_id, i.cantidad, i.lote, i.fecha_vencimiento,
-                    u.codigo AS ubicacion_codigo, u.ruta, u.profundidad,
+                    u.codigo AS ubicacion_codigo, u.ruta, u.ruta_nombre, u.profundidad,
                     a.id AS almacen_id, a.codigo AS almacen_codigo, a.nombre AS almacen,
                     t.nombre AS tipo_ubicacion
              FROM inventario i
@@ -1391,7 +1391,7 @@ class Producto
     {
         $db = Database::conectar();
         $sql = "SELECT a.codigo AS almacen_codigo, a.nombre AS almacen,
-                       u.id AS ubicacion_id, u.codigo, u.ruta,
+                       u.id AS ubicacion_id, u.codigo, u.ruta, u.ruta_nombre, u.profundidad, u.es_default,
                        t.nombre AS tipo_ubicacion,
                        COUNT(i.producto_id) AS productos,
                        COALESCE(SUM(i.cantidad), 0) AS unidades
@@ -1406,7 +1406,7 @@ class Producto
             $sql .= " AND a.id = :alm";
             $params[':alm'] = $almacenId;
         }
-        $sql .= " GROUP BY a.codigo, a.nombre, u.id, u.codigo, u.ruta, t.nombre
+        $sql .= " GROUP BY a.codigo, a.nombre, u.id, u.codigo, u.ruta, u.ruta_nombre, u.profundidad, u.es_default, t.nombre
                   ORDER BY a.nombre, u.ruta";
         $stmt = $db->prepare($sql);
         $stmt->execute($params);

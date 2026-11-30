@@ -33,6 +33,22 @@ class UbicacionController
         }
     }
 
+    /** GET /?url=ubicaciones/sugerir&almacen=1&tipo=2&padre=1 */
+    public function sugerir(): void
+    {
+        try {
+            $almacen = isset($_GET['almacen']) ? (int) $_GET['almacen'] : 0;
+            $tipo    = isset($_GET['tipo']) ? (int) $_GET['tipo'] : 0;
+            $padre   = isset($_GET['padre']) && $_GET['padre'] !== '' ? (int) $_GET['padre'] : null;
+
+            responder(true, Ubicacion::sugerir($almacen, $tipo, $padre), 200);
+        } catch (InvalidArgumentException $e) {
+            responder(false, $e->getMessage(), 400);
+        } catch (Throwable $e) {
+            responder(false, $e->getMessage(), 500);
+        }
+    }
+
     public function mostrar(int $id): void
     {
         try {
@@ -59,6 +75,10 @@ class UbicacionController
             }
             $id = Ubicacion::crear($datos);
             responder(true, ['id' => $id, 'mensaje' => 'Ubicacion creada correctamente'], 201);
+        } catch (InvalidArgumentException $e) {
+            responder(false, $e->getMessage(), 400);
+        } catch (RuntimeException $e) {
+            responder(false, $e->getMessage(), 409);
         } catch (Throwable $e) {
             responder(false, $e->getMessage(), 500);
         }
@@ -82,6 +102,10 @@ class UbicacionController
             }
             Ubicacion::actualizar($id, $fusion);
             responder(true, ['mensaje' => 'Ubicacion actualizada correctamente'], 200);
+        } catch (InvalidArgumentException $e) {
+            responder(false, $e->getMessage(), 400);
+        } catch (RuntimeException $e) {
+            responder(false, $e->getMessage(), 409);
         } catch (Throwable $e) {
             responder(false, $e->getMessage(), 500);
         }
@@ -102,6 +126,10 @@ class UbicacionController
 
             Ubicacion::eliminar($id);
             responder(true, ['mensaje' => "Ubicacion #{$id} marcada como Inactiva"], 200);
+        } catch (InvalidArgumentException $e) {
+            responder(false, $e->getMessage(), 400);
+        } catch (RuntimeException $e) {
+            responder(false, $e->getMessage(), 409);
         } catch (Throwable $e) {
             responder(false, $e->getMessage(), 500);
         }
@@ -112,7 +140,6 @@ class UbicacionController
         $errores = [];
         if (empty($datos['almacen_id'])) $errores[] = 'Debes indicar el almacen';
         if (empty($datos['idtipo_ubicacion'])) $errores[] = 'Debes indicar el tipo de ubicacion';
-        if (empty($datos['codigo'])) $errores[] = 'El codigo de la ubicacion es obligatorio';
         if (empty($datos['nombre'])) $errores[] = 'El nombre de la ubicacion es obligatorio';
         return $errores;
     }

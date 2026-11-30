@@ -24,6 +24,7 @@ class DbBootstrap
         $serverPdo->exec("USE `{$dbName}`");
 
         self::aplicarSchema($serverPdo);
+        self::asegurarUbicaciones($serverPdo);
         self::asegurarUsuarioDefault($serverPdo);
         self::asegurarPermisosEmpresa($serverPdo);
         self::asegurarPermisosCombos($serverPdo);
@@ -35,6 +36,9 @@ class DbBootstrap
     /** Verifica tablas faltantes en una BD ya conectada; repara si hace falta. */
     public static function verificarTablas(PDO $db, string $dbName): void
     {
+        // Migraciones ligeras e idempotentes que deben correr aunque el flag esté vigente.
+        self::asegurarUbicaciones($db);
+
         if (self::estaListo($dbName)) return;
 
         $schemaPath = self::schemaPath();
@@ -65,9 +69,144 @@ class DbBootstrap
         self::marcarListo($dbName);
     }
 
-    private static function aplicarSchema(PDO $db): void
+    private static bool $ubicacionesVerificadas = false;
+
+    /**
+     * Migracion ligera e idempotente del modulo de ubicaciones.
+     * Agrega columnas nuevas, siembra los 10 niveles y protege la ubicacion General.
+     */
+    private static function asegurarUbicaciones(PDO $db): void
     {
-        $schemaPath = self::schemaPath();
+        if (self::$ubicacionesVerificadas) return;
+        self::$ubicacionesVerificadas = true;
+
+        try {
+            if (!$db->query("SHOW TABLES LIKE 'ubicaciones'")->fetchColumn()) return;
+            if (!$db->query("SHOW TABLES LIKE 'tipos_ubicacion'")->fetchColumn()) return;
+
+            $columnas = $db->query("SHOW COLUMNS FROM `ubicaciones`")->fetchAll(PDO::FETCH_COLUMN);
+            $columnas = array_fill_keys(array_map('strtolower', $columnas), true);
+            $cambio = false;
+
+            if (!isset($columnas['ruta_nombre'])) {
+                $db->exec("ALTER TABLE `ubicaciones` ADD COLUMN `ruta_nombre` varchar(500) DEFAULT NULL AFTER `ruta`");
+                $cambio = true;
+            }
+            if (!isset($columnas['es_default'])) {
+                $db->exec("ALTER TABLE `ubicaciones` ADD COLUMN `es_default` tinyint(1) NOT NULL DEFAULT 0 AFTER `profundidad`");
+                $cambio = true;
+            }
+
+            $colsTipo = $db->query("SHOW COLUMNS FROM `tipos_ubicacion`")->fetchAll(PDO::FETCH_COLUMN);
+            $colsTipo = array_fill_keys(array_map('strtolower', $colsTipo), true);
+            if (!isset($colsTipo['orden'])) {
+                $db->exec("ALTER TABLE `tipos_ubicacion` ADD COLUMN `orden` int(11) NOT NULL DEFAULT 0 AFTER `idestatus`");
+                $cambio = true;
+            }
+            if (!isset($colsTipo['prefijo'])) {
+                $db->exec("ALTER TABLE `tipos_ubicacion` ADD COLUMN `prefijo` varchar(5) DEFAULT NULL AFTER `orden`");
+                $cambio = true;
+            }
+            if (!isset($colsTipo['descripcion'])) {
+                $db->exec("ALTER TABLE `tipos_ubicacion` ADD COLUMN `descripcion` varchar(120) DEFAULT NULL AFTER `prefijo`");
+                $cambio = true;
+            }
+
+            // Semilla de niveles (idempotente por el nombre unico).
+            $prefijosRequeridos = ['GEN', 'ARE', 'ZON', 'SEC', 'PAS', 'EST', 'NIV', 'POS', 'CAJ', 'VIT'];
+            $marcas = implode(',', array_fill(0, count($prefijosRequeridos), '?'));
+            $stmtTipos = $db->prepare("SELECT COUNT(DISTINCT prefijo) FROM `tipos_ubicacion` WHERE prefijo IN ({$marcas})");
+            $stmtTipos->execute($prefijosRequeridos);
+            $tiposCompletos = (int) $stmtTipos->fetchColumn() >= count($prefijosRequeridos);
+
+            if (!$tiposCompletos) {
+                $db->exec(
+                    "INSERT INTO `tipos_ubicacion` (`nombre`, `idestatus`, `orden`, `prefijo`, `descripcion`) VALUES
+                        ('General', 1, 0, 'GEN', 'Cajon por defecto del almacen'),
+                        ('Area', 1, 1, 'ARE', 'Area o departamento'),
+                        ('Zona', 1, 2, 'ZON', 'Zona dentro del area'),
+                        ('Sector', 1, 3, 'SEC', 'Subdivision de la zona'),
+                        ('Pasillo', 1, 4, 'PAS', 'Pasillo de circulacion'),
+                        ('Estante', 1, 5, 'EST', 'Estanteria o mueble'),
+                        ('Nivel', 1, 6, 'NIV', 'Nivel o repisa'),
+                        ('Posicion', 1, 7, 'POS', 'Posicion exacta'),
+                        ('Caja', 1, 8, 'CAJ', 'Caja o contenedor'),
+                        ('Vitrina', 1, 9, 'VIT', 'Vitrina o exhibicion')
+                     ON DUPLICATE KEY UPDATE
+                        `idestatus` = VALUES(`idestatus`),
+                        `orden` = VALUES(`orden`),
+                        `prefijo` = VALUES(`prefijo`),
+                        `descripcion` = VALUES(`descripcion`)"
+                );
+                $cambio = true;
+            }
+
+            if ($cambio) {
+                self::backfillRutaNombre($db);
+                self::marcarUbicacionDefault($db);
+            }
+        } catch (Throwable $e) {
+            error_log('[DbBootstrap] asegurarUbicaciones: ' . $e->getMessage());
+        }
+    }
+
+    /** Completa ruta_nombre con los nombres de toda la cadena de padres. */
+    private static function backfillRutaNombre(PDO $db): void
+    {
+        $filas = $db->query("SELECT id, padre_id, nombre, ruta, ruta_nombre FROM `ubicaciones`")->fetchAll();
+        if (!$filas) return;
+
+        $porId = [];
+        foreach ($filas as $f) $porId[(int) $f['id']] = $f;
+
+        $calculadas = [];
+        $resolver = function (int $id, array $visitados = []) use (&$resolver, &$porId, &$calculadas): string {
+            if (isset($calculadas[$id])) return $calculadas[$id];
+            if (!isset($porId[$id]) || isset($visitados[$id])) return '';
+            $visitados[$id] = true;
+            $fila = $porId[$id];
+            $nombre = trim((string) $fila['nombre']);
+            if ($nombre === '') $nombre = (string) $fila['ruta'];
+            $base = '';
+            if ($fila['padre_id'] !== null) {
+                $base = $resolver((int) $fila['padre_id'], $visitados);
+            }
+            $calc = $base !== '' ? $base . ' › ' . $nombre : $nombre;
+            $calculadas[$id] = $calc;
+            return $calc;
+        };
+
+        $upd = $db->prepare("UPDATE `ubicaciones` SET `ruta_nombre` = :n WHERE `id` = :id");
+        foreach ($filas as $fila) {
+            if (trim((string) ($fila['ruta_nombre'] ?? '')) !== '') continue;
+            $calc = $resolver((int) $fila['id']);
+            if ($calc !== '') $upd->execute([':n' => $calc, ':id' => (int) $fila['id']]);
+        }
+    }
+
+    /** Marca una sola ubicacion General como predeterminada por almacen. */
+    private static function marcarUbicacionDefault(PDO $db): void
+    {
+        $db->exec("UPDATE `ubicaciones` SET `es_default` = 0");
+        $stmt = $db->query(
+            "SELECT u.id, u.almacen_id
+             FROM `ubicaciones` u
+             JOIN `tipos_ubicacion` t ON t.id = u.idtipo_ubicacion
+             WHERE t.prefijo = 'GEN' OR t.nombre = 'General'
+             ORDER BY u.almacen_id, u.id"
+        );
+        $upd = $db->prepare("UPDATE `ubicaciones` SET `es_default` = 1 WHERE `id` = :id");
+        $vistos = [];
+        foreach ($stmt->fetchAll() as $fila) {
+            $almacen = (int) $fila['almacen_id'];
+            if (isset($vistos[$almacen])) continue;
+            $vistos[$almacen] = true;
+            $upd->execute([':id' => (int) $fila['id']]);
+        }
+    }
+
+    private static function aplicarSchema(PDO $db): void
+    {        $schemaPath = self::schemaPath();
         if (!is_file($schemaPath)) return;
 
         $sql = file_get_contents($schemaPath);

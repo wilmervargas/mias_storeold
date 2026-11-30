@@ -309,6 +309,10 @@ if ($metodo === 'GET' && ($url === 'ubicaciones/tipos' || $url === 'api/ubicacio
     $ctrlUbi->tipos();
     exit;
 }
+if ($metodo === 'GET' && ($url === 'ubicaciones/sugerir' || $url === 'api/ubicaciones/sugerir')) {
+    $ctrlUbi->sugerir();
+    exit;
+}
 if ($metodo === 'GET' && preg_match('#^(?:api/)?ubicaciones/([0-9]+)$#', $url, $m)) {
     $ctrlUbi->mostrar((int) $m[1]);
     exit;

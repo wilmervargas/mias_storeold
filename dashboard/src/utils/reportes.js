@@ -136,6 +136,22 @@ function formatearValorReporte(v) {
   return limpiar(v);
 }
 
+/** Normaliza un color hex (#abc, #aabbcc, aabbcc) a ARGB para ExcelJS. */
+function hexAArgb(hex) {
+  let s = String(hex || '').trim().replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(s)) s = s.split('').map((c) => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(s)) return null;
+  return 'FF' + s.toUpperCase();
+}
+
+/** Normaliza un color hex a [r, g, b] para jsPDF. */
+function hexARgbPdf(hex) {
+  const argb = hexAArgb(hex);
+  if (!argb) return null;
+  const s = argb.slice(2);
+  return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+}
+
 function descargarBlob(blob, nombre) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -268,6 +284,14 @@ export async function exportarExcel({ nombre = 'reporte', hoja = 'Datos', titulo
         cell.value = numerico ? formatearNumero(raw) : (raw === null || raw === undefined ? '' : raw);
         cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF0F172A' } };
         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: zebra } };
+        if (c?.fondo) {
+          const hex = typeof c.fondo === 'function' ? c.fondo(fila) : c.fondo;
+          const argb = hexAArgb(hex);
+          if (argb) {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb } };
+            cell.value = '';
+          }
+        }
         cell.alignment = { vertical: 'middle', horizontal: numerico ? 'right' : 'left' };
         cell.border = {
           top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
@@ -442,6 +466,15 @@ export async function exportarPDF({ nombre = 'reporte', titulo = 'Reporte', filt
         const fila = rows[data.row.index];
         const raw = col ? (typeof col.valor === 'function' ? col.valor(fila) : fila?.[col.key]) : undefined;
         if (esNumero(raw)) data.cell.styles.halign = 'right';
+        if (col?.fondo) {
+          const hex = typeof col.fondo === 'function' ? col.fondo(fila) : col.fondo;
+          const rgb = hexARgbPdf(hex);
+          if (rgb) {
+            data.cell.styles.fillColor = rgb;
+            data.cell.text = [];
+            data.cell.styles.minCellHeight = 16;
+          }
+        }
       },
       didDrawPage: (data) => {
         if (data.pageNumber > 1) drawHeader();
