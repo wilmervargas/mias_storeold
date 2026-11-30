@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 30-11-2026 a las 18:25:09
+-- Tiempo de generación: 30-11-2026 a las 21:00:32
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -45,7 +45,8 @@ CREATE TABLE `almacenes` (
 INSERT INTO `almacenes` (`id`, `codigo`, `nombre`, `direccion`, `telefono`, `idestatus`, `created_at`, `updated_at`) VALUES
 (1, 'ALM01', 'Almacen Principal', 'Sede principal', '', 1, '2026-10-29 22:22:09', '2026-11-12 00:01:19'),
 (6, 'ALM02', 'ALMACEN ALIANZA GARDENS', 'CR. ALIANZA GARDENS, CIUDAD ALIANZA, GUACARA', '', 1, '2026-11-24 20:34:34', '2026-11-27 17:18:26'),
-(7, 'ALM03', 'ALMACEN SAMAN', 'URB APAMATES, GUACARA', '', 1, '2026-11-27 17:17:57', '2026-11-27 17:18:38');
+(7, 'ALM03', 'ALMACEN SAMAN', 'URB APAMATES, GUACARA', '', 1, '2026-11-27 17:17:57', '2026-11-27 17:18:38'),
+(17, 'UNICO', 'UNICO', 'UNICO', '', 1, '2026-11-30 19:45:09', '2026-11-30 19:45:09');
 
 -- --------------------------------------------------------
 
@@ -376,16 +377,16 @@ INSERT INTO `inventario` (`id`, `producto_id`, `ubicacion_id`, `cantidad`, `lote
 (547, 453, 13, 0, NULL, NULL, '2026-11-26 18:55:51'),
 (548, 453, 2, 0, NULL, NULL, '2026-11-26 18:07:00'),
 (549, 453, 4, 0, NULL, NULL, '2026-11-26 18:07:12'),
-(550, 453, 6, 0, NULL, NULL, '2026-11-26 18:07:42'),
 (551, 453, 1, 0, NULL, NULL, '2026-11-26 18:08:08'),
 (552, 453, 5, 599, NULL, NULL, '2026-11-27 18:34:24'),
 (560, 458, 13, 0, NULL, NULL, '2026-11-27 18:14:21'),
-(561, 458, 1, 0, NULL, NULL, '2026-11-27 18:09:42'),
-(562, 458, 14, 1, NULL, NULL, '2026-11-27 18:45:24'),
+(561, 458, 1, 0, NULL, NULL, '2026-11-30 18:58:07'),
 (563, 458, 15, 0, NULL, NULL, '2026-11-27 18:14:21'),
-(566, 460, 6, 0, NULL, NULL, '2026-11-27 18:24:54'),
-(567, 460, 2, 11, NULL, NULL, '2026-11-27 18:49:20'),
-(568, 458, 2, 0, NULL, NULL, '2026-11-27 18:45:24');
+(567, 460, 2, 11, NULL, NULL, '2026-11-30 18:57:44'),
+(568, 458, 2, 0, NULL, NULL, '2026-11-27 18:45:24'),
+(569, 458, 3, 0, NULL, NULL, '2026-11-30 18:09:41'),
+(570, 460, 1, 0, NULL, NULL, '2026-11-30 18:57:44'),
+(571, 458, 5, 1, NULL, NULL, '2026-11-30 18:58:07');
 
 --
 -- Disparadores `inventario`
@@ -536,20 +537,20 @@ INSERT INTO `movimientos_inventario` (`id`, `tipo`, `producto_id`, `almacen_orig
 (589, 'transferencia', 458, 6, 1, 13, 1, 1, NULL, 'Ajuste manual', 'OTRA TRTAMNSFERNCVIA DE 1', 'transferencia', NULL, '2026-11-27 18:07:18'),
 (590, 'transferencia', 458, 6, 1, 13, 1, 5, NULL, 'Ajuste manual', 'AJUSTE DE 5 PARA ALMACEN PPAL TRANSFERENCIA', 'transferencia', NULL, '2026-11-27 18:09:12'),
 (591, 'transferencia', 458, 6, 7, 13, 15, 1, NULL, 'Ajuste manual', 'transferencia', 'transferencia', NULL, '2026-11-27 18:12:42'),
-(592, 'entrada', 460, NULL, 1, NULL, 6, 11, 10.00, 'Stock inicial', 'Registro de producto', NULL, NULL, '2026-11-27 18:24:39'),
-(593, '', 458, 6, NULL, 14, NULL, 5, NULL, 'Ajuste manual', 'mermas', 'merma', NULL, '2026-11-27 18:32:16'),
+(592, 'entrada', 460, NULL, 1, NULL, NULL, 11, 10.00, 'Stock inicial', 'Registro de producto', NULL, NULL, '2026-11-27 18:24:39'),
+(593, '', 458, 6, NULL, NULL, NULL, 5, NULL, 'Ajuste manual', 'mermas', 'merma', NULL, '2026-11-27 18:32:16'),
 (594, '', 460, 1, NULL, 2, NULL, 1, NULL, 'Ajuste manual', 'merma', 'merma', NULL, '2026-11-27 18:33:10'),
-(595, 'salida', 458, 6, NULL, 14, NULL, 3, NULL, 'Ajuste manual', 'dañados 3', 'danado', NULL, '2026-11-27 18:33:39'),
+(595, 'salida', 458, 6, NULL, NULL, NULL, 3, NULL, 'Ajuste manual', 'dañados 3', 'danado', NULL, '2026-11-27 18:33:39'),
 (596, 'salida', 453, 1, NULL, 5, NULL, 11, NULL, 'Ajuste manual', 'extravio', 'extravio', NULL, '2026-11-27 18:34:24'),
-(599, 'transferencia', 458, 6, 1, 14, 2, 3, NULL, 'Ajuste manual', 'tres a almacen 1', 'transferencia', NULL, '2026-11-27 18:37:08'),
-(601, 'transferencia', 458, 6, 1, 14, 2, 2, NULL, 'Ajuste manual', 'fsdfsdfsd', 'transferencia', NULL, '2026-11-27 18:43:24'),
-(602, 'ajuste', 458, NULL, 6, NULL, 14, 2, 10.00, 'Ajuste manual', 'Cambio de stock desde el formulario (-2)', NULL, NULL, '2026-11-27 18:43:38'),
+(599, 'transferencia', 458, 6, 1, NULL, 2, 3, NULL, 'Ajuste manual', 'tres a almacen 1', 'transferencia', NULL, '2026-11-27 18:37:08'),
+(601, 'transferencia', 458, 6, 1, NULL, 2, 2, NULL, 'Ajuste manual', 'fsdfsdfsd', 'transferencia', NULL, '2026-11-27 18:43:24'),
+(602, 'ajuste', 458, NULL, 6, NULL, NULL, 2, 10.00, 'Ajuste manual', 'Cambio de stock desde el formulario (-2)', NULL, NULL, '2026-11-27 18:43:38'),
 (603, 'ajuste', 460, NULL, 1, NULL, 2, 2, 10.00, 'Ajuste manual', 'Cambio de stock desde el formulario (+2)', NULL, NULL, '2026-11-27 18:43:38'),
-(604, 'transferencia', 458, 6, 1, 14, 2, 5, NULL, 'Ajuste manual', 'paso 5', 'transferencia', NULL, '2026-11-27 18:44:22'),
-(605, 'ajuste', 458, NULL, 6, NULL, 14, 5, 10.00, 'Ajuste manual', 'Cambio de stock desde el formulario (-5)', NULL, NULL, '2026-11-27 18:44:25'),
+(604, 'transferencia', 458, 6, 1, NULL, 2, 5, NULL, 'Ajuste manual', 'paso 5', 'transferencia', NULL, '2026-11-27 18:44:22'),
+(605, 'ajuste', 458, NULL, 6, NULL, NULL, 5, 10.00, 'Ajuste manual', 'Cambio de stock desde el formulario (-5)', NULL, NULL, '2026-11-27 18:44:25'),
 (606, 'ajuste', 460, NULL, 1, NULL, 2, 5, 10.00, 'Ajuste manual', 'Cambio de stock desde el formulario (+5)', NULL, NULL, '2026-11-27 18:44:25'),
-(607, 'migracion', 458, 6, 1, 14, 2, 4, NULL, 'Ajuste manual', 'migracion', 'migracion', NULL, '2026-11-27 18:45:22'),
-(608, 'ajuste', 458, NULL, 6, NULL, 14, 4, 10.00, 'Ajuste manual', 'Cambio de stock desde el formulario (-4)', NULL, NULL, '2026-11-27 18:45:24'),
+(607, 'migracion', 458, 6, 1, NULL, 2, 4, NULL, 'Ajuste manual', 'migracion', 'migracion', NULL, '2026-11-27 18:45:22'),
+(608, 'ajuste', 458, NULL, 6, NULL, NULL, 4, 10.00, 'Ajuste manual', 'Cambio de stock desde el formulario (-4)', NULL, NULL, '2026-11-27 18:45:24'),
 (609, 'ajuste', 460, NULL, 1, NULL, 2, 4, 10.00, 'Ajuste manual', 'Cambio de stock desde el formulario (+4)', NULL, NULL, '2026-11-27 18:45:24'),
 (610, 'ajuste', 460, NULL, 1, NULL, 2, 4, NULL, 'Ajuste manual', 'ajuste a 25', 'ajuste', NULL, '2026-11-27 18:46:21'),
 (611, 'ajuste', 460, NULL, 1, NULL, 2, 15, NULL, 'Ajuste manual', 'conteo fisico', 'conteo', NULL, '2026-11-27 18:47:04'),
@@ -691,10 +692,10 @@ CREATE TABLE `productos` (
 
 INSERT INTO `productos` (`id`, `producto_base_id`, `es_base`, `idestatus`, `idcategoria`, `idsubcategoria`, `idmarca`, `idmodelo`, `idcolor`, `idtalla`, `idunidad`, `nombre`, `descripcion`, `sku_base`, `codigo_producto`, `codigo_detalle`, `codigo_barras`, `tipo`, `estrellas`, `costo`, `precio`, `preciofull`, `stock`, `stock_inicial`, `stock_minimo`, `stock_maximo`, `unidad_medida`, `imagen`, `created_at`, `updated_at`) VALUES
 (447, NULL, 1, 1, 9, 36, 1, 2, 1, 1, 1, 'BODY', 'BODY MODELO 1', 'P-00447XX', 'P-00447XX', NULL, NULL, NULL, '5', 0.00, 0.00, 0.00, 0, 0, 10, 100, 'UND', 'prod_447_9b37ab7e.jpg', '2026-11-26 14:59:10', '2026-11-27 13:41:03'),
-(453, 447, 0, 1, 9, 36, 1, 2, 10, 3, 1, 'BODY', 'BODY MODELO 1', 'P-00453', 'P-00447XX', 'P-00447XX-D453', NULL, NULL, '5', 10.00, 20.00, 15.00, 599, 0, 10, 100, 'UND', 'prod_447_c3aff051.jpg', '2026-11-26 17:57:19', '2026-11-27 18:34:24'),
+(453, 447, 0, 1, 9, 36, 1, 2, 10, 3, 1, 'BODY', 'BODY MODELO 1', 'P-00453', 'P-00447XX', 'P-00447XX-D453', NULL, NULL, '5', 10.00, 20.00, 15.00, 599, 0, 10, 100, 'UND', 'prod_447_c3aff051.jpg', '2026-11-26 17:57:19', '2026-11-30 19:37:58'),
 (457, NULL, 1, 1, 10, 37, 69, 2, 1, 1, 1, 'WILMER', 'WILMER VARGAS ORTEGA', 'P-00457', 'P-00457', NULL, NULL, NULL, '5', 0.00, 0.00, 0.00, 0, 0, 10, 200, 'UND', 'prod_457_b2ba4b84.jpg', '2026-11-27 17:21:35', '2026-11-27 17:25:14'),
-(458, 457, 0, 1, 10, 37, 69, 2, 16, 5, 1, 'WILMER', 'WILMER VARGAS ORTEGA', 'P-00458', 'P-00457', 'P-00457-D458', NULL, NULL, '5', 10.00, 20.00, 15.00, 1, 19, 10, 200, 'UND', 'sin-foto.png', '2026-11-27 17:21:35', '2026-11-27 18:45:24'),
-(460, 457, 0, 1, 10, 37, 69, 2, 16, 5, 1, 'WILMER', 'WILMER VARGAS ORTEGA', 'P-00460', 'P-00457', 'P-00457-D460', NULL, NULL, '5', 10.00, 20.00, 15.00, 11, 11, 10, 200, 'UND', 'prod_457_b2ba4b84.jpg', '2026-11-27 18:24:39', '2026-11-27 18:49:20');
+(458, 457, 0, 1, 10, 37, 69, 2, 16, 5, 1, 'WILMER', 'WILMER VARGAS ORTEGA', 'P-00458', 'P-00457', 'P-00457-D458', NULL, NULL, '5', 10.00, 20.00, 15.00, 1, 19, 10, 200, 'UND', 'sin-foto.png', '2026-11-27 17:21:35', '2026-11-30 18:58:07'),
+(460, 457, 0, 1, 10, 37, 69, 2, 16, 5, 1, 'WILMER', 'WILMER VARGAS ORTEGA', 'P-00460', 'P-00457', 'P-00457-D460', NULL, NULL, '5', 10.00, 20.00, 15.00, 11, 11, 10, 200, 'UND', 'prod_457_b2ba4b84.jpg', '2026-11-27 18:24:39', '2026-11-30 18:57:44');
 
 -- --------------------------------------------------------
 
@@ -721,8 +722,8 @@ CREATE TABLE `producto_almacen` (
 
 INSERT INTO `producto_almacen` (`id`, `producto_id`, `almacen_id`, `sku_almacen`, `ubicacion_preferida_id`, `stock_minimo`, `stock_maximo`, `idestatus`, `created_at`, `updated_at`) VALUES
 (549, 453, 1, 'ALM01-P-00453', 1, 0, NULL, 1, '2026-11-26 18:07:59', '2026-11-26 18:07:59'),
-(560, 458, 6, 'ALM02-P-00458', 13, 0, NULL, 1, '2026-11-27 17:21:35', '2026-11-27 17:21:35'),
-(569, 460, 1, 'ALM01-P-00460', 1, 0, NULL, 1, '2026-11-27 18:24:39', '2026-11-27 18:24:39');
+(569, 460, 1, 'ALM01-P-00460', 1, 0, NULL, 1, '2026-11-27 18:24:39', '2026-11-27 18:24:39'),
+(573, 458, 1, 'ALM01-P-00458', 1, 0, NULL, 1, '2026-11-30 18:07:00', '2026-11-30 18:07:00');
 
 -- --------------------------------------------------------
 
@@ -1007,24 +1008,27 @@ INSERT INTO `tasas_cambio` (`id`, `moneda`, `moneda_base`, `tasa`, `fuente`, `vi
 CREATE TABLE `tipos_ubicacion` (
   `id` int(11) NOT NULL,
   `nombre` varchar(50) NOT NULL,
-  `idestatus` int(11) NOT NULL DEFAULT 1
+  `idestatus` int(11) NOT NULL DEFAULT 1,
+  `orden` int(11) NOT NULL DEFAULT 0,
+  `prefijo` varchar(5) DEFAULT NULL,
+  `descripcion` varchar(120) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Volcado de datos para la tabla `tipos_ubicacion`
 --
 
-INSERT INTO `tipos_ubicacion` (`id`, `nombre`, `idestatus`) VALUES
-(1, 'General', 1),
-(2, 'Zona', 1),
-(3, 'Sector', 1),
-(4, 'Pasillo', 1),
-(5, 'Estante', 1),
-(6, 'Nivel', 1),
-(7, 'Posicion', 1),
-(8, 'Caja', 1),
-(9, 'Vitrina', 1),
-(10, 'Area', 1);
+INSERT INTO `tipos_ubicacion` (`id`, `nombre`, `idestatus`, `orden`, `prefijo`, `descripcion`) VALUES
+(1, 'General', 1, 0, 'GEN', 'Cajon por defecto del almacen'),
+(2, 'Zona', 1, 2, 'ZON', 'Zona dentro del area'),
+(3, 'Sector', 1, 3, 'SEC', 'Subdivision de la zona'),
+(4, 'Pasillo', 1, 4, 'PAS', 'Pasillo de circulacion'),
+(5, 'Estante', 1, 5, 'EST', 'Estanteria o mueble'),
+(6, 'Nivel', 1, 6, 'NIV', 'Nivel o repisa'),
+(7, 'Posicion', 1, 7, 'POS', 'Posicion exacta'),
+(8, 'Caja', 1, 8, 'CAJ', 'Caja o contenedor'),
+(9, 'Vitrina', 1, 9, 'VIT', 'Vitrina o exhibicion'),
+(10, 'Area', 1, 1, 'ARE', 'Area o departamento');
 
 -- --------------------------------------------------------
 
@@ -1040,7 +1044,9 @@ CREATE TABLE `ubicaciones` (
   `codigo` varchar(50) NOT NULL,
   `nombre` varchar(100) NOT NULL,
   `ruta` varchar(255) NOT NULL,
+  `ruta_nombre` varchar(500) DEFAULT NULL,
   `profundidad` tinyint(4) NOT NULL DEFAULT 0,
+  `es_default` tinyint(1) NOT NULL DEFAULT 0,
   `idestatus` int(11) NOT NULL DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
@@ -1050,17 +1056,15 @@ CREATE TABLE `ubicaciones` (
 -- Volcado de datos para la tabla `ubicaciones`
 --
 
-INSERT INTO `ubicaciones` (`id`, `almacen_id`, `padre_id`, `idtipo_ubicacion`, `codigo`, `nombre`, `ruta`, `profundidad`, `idestatus`, `created_at`, `updated_at`) VALUES
-(1, 1, NULL, 1, 'GEN', 'General', 'GEN', 0, 1, '2026-10-29 22:22:09', '2026-10-29 22:22:09'),
-(2, 1, NULL, 2, 'ZONA-A', 'Zona A', 'ZONA-A', 0, 1, '2026-10-29 22:22:09', '2026-10-29 22:22:09'),
-(3, 1, 2, 4, 'PAS-01', 'Pasillo 1', 'ZONA-A/PAS-01', 1, 1, '2026-10-29 22:22:09', '2026-10-29 22:22:09'),
-(4, 1, 3, 5, 'EST-01', 'Estante 1', 'ZONA-A/PAS-01/EST-01', 2, 1, '2026-10-29 22:22:09', '2026-10-29 22:22:09'),
-(5, 1, 4, 6, 'NIV-01', 'Nivel 1', 'ZONA-A/PAS-01/EST-01/NIV-01', 3, 1, '2026-10-29 22:22:09', '2026-10-29 22:22:09'),
-(6, 1, 5, 7, 'POS-01', 'Posicion 1', 'ZONA-A/PAS-01/EST-01/NIV-01/POS-01', 4, 1, '2026-10-29 22:22:09', '2026-10-29 22:22:09'),
-(13, 6, NULL, 1, 'GEN', 'General', 'GEN', 0, 1, '2026-11-24 20:34:34', '2026-11-24 20:34:34'),
-(14, 6, 13, 6, 'NIV 02', 'Nivel 02', 'GEN/NIV 02', 1, 1, '2026-11-27 17:16:36', '2026-11-27 17:17:12'),
-(15, 7, NULL, 1, 'GEN', 'General', 'GEN', 0, 1, '2026-11-27 17:17:57', '2026-11-27 17:17:57'),
-(16, 7, 15, 1, 'PAS02', 'pasillo 02', 'GEN/PAS02', 1, 1, '2026-11-27 18:15:43', '2026-11-27 18:15:43');
+INSERT INTO `ubicaciones` (`id`, `almacen_id`, `padre_id`, `idtipo_ubicacion`, `codigo`, `nombre`, `ruta`, `ruta_nombre`, `profundidad`, `es_default`, `idestatus`, `created_at`, `updated_at`) VALUES
+(1, 1, NULL, 1, 'GEN', 'General', 'GEN', 'General', 0, 1, 1, '2026-10-29 22:22:09', '2026-11-30 18:33:05'),
+(2, 1, NULL, 2, 'ZONA-A', 'Zona A', 'ZONA-A', 'Zona A', 0, 0, 1, '2026-10-29 22:22:09', '2026-11-30 19:47:56'),
+(3, 1, 2, 4, 'PAS-01', 'Pasillo 1', 'ZONA-A/PAS-01', 'Zona A › Pasillo 1', 1, 0, 1, '2026-10-29 22:22:09', '2026-11-30 18:33:41'),
+(4, 1, 3, 5, 'EST-01', 'Estante 1', 'ZONA-A/PAS-01/EST-01', 'Zona A › Pasillo 1 › Estante 1', 2, 0, 1, '2026-10-29 22:22:09', '2026-11-30 18:33:41'),
+(5, 1, 4, 6, 'NIV-01', 'Nivel 1', 'ZONA-A/PAS-01/EST-01/NIV-01', 'Zona A › Pasillo 1 › Estante 1 › Nivel 1', 3, 0, 1, '2026-10-29 22:22:09', '2026-11-30 18:33:41'),
+(13, 6, NULL, 1, 'GEN', 'General', 'GEN', 'General', 0, 1, 1, '2026-11-24 20:34:34', '2026-11-30 18:33:05'),
+(15, 7, NULL, 1, 'GEN', 'General', 'GEN', 'General', 0, 1, 1, '2026-11-27 17:17:57', '2026-11-30 18:33:05'),
+(54, 17, NULL, 1, 'GEN', 'General', 'GEN', 'General', 0, 1, 1, '2026-11-30 19:57:11', '2026-11-30 19:57:11');
 
 -- --------------------------------------------------------
 
@@ -1119,7 +1123,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password_hash`, `is_active`, `is_staff`, `is_superuser`, `last_login`, `created_at`, `updated_at`) VALUES
-(1, 'Wilmer Vargas', 'wilmere.vargas@gmail.com', '$argon2id$v=19$m=65536,t=4,p=1$WlNoV3kyUGVqZUJJUklCVg$3YBsArJK1BF3jprph0L2qcXEBy5FHFhmjyOr8pDDlAM', 1, 1, 1, '2026-11-30 11:27:17', '2026-11-23 10:42:59', '2026-11-30 11:27:17'),
+(1, 'Wilmer Vargas', 'wilmere.vargas@gmail.com', '$argon2id$v=19$m=65536,t=4,p=1$WlNoV3kyUGVqZUJJUklCVg$3YBsArJK1BF3jprph0L2qcXEBy5FHFhmjyOr8pDDlAM', 1, 1, 1, '2026-11-30 14:06:21', '2026-11-23 10:42:59', '2026-11-30 14:06:21'),
 (7, 'Michelle Vargas', 'miichevargas46@gmail.com', '$argon2id$v=19$m=65536,t=4,p=1$aGFPcFg1OHlmZTBJRi9YbA$F+uHFeE39vjvg9Q1spJOLkpz6O21Ampjo3rQrpmuEPM', 1, 1, 0, '2026-11-30 11:22:23', '2026-11-30 11:19:30', '2026-11-30 11:22:23');
 
 -- --------------------------------------------------------
@@ -1510,7 +1514,8 @@ ALTER TABLE `tasas_cambio`
 ALTER TABLE `tipos_ubicacion`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_tipo_ubicacion_nombre` (`nombre`),
-  ADD KEY `fk_tipo_ubicacion_estatus` (`idestatus`);
+  ADD KEY `fk_tipo_ubicacion_estatus` (`idestatus`),
+  ADD KEY `idx_tipo_ubicacion_orden` (`orden`);
 
 --
 -- Indices de la tabla `ubicaciones`
@@ -1520,7 +1525,8 @@ ALTER TABLE `ubicaciones`
   ADD UNIQUE KEY `uq_ubicacion_almacen_codigo` (`almacen_id`,`codigo`),
   ADD KEY `idx_ubicacion_padre` (`padre_id`),
   ADD KEY `idx_ubicacion_tipo` (`idtipo_ubicacion`),
-  ADD KEY `idx_ubicacion_estatus` (`idestatus`);
+  ADD KEY `idx_ubicacion_estatus` (`idestatus`),
+  ADD KEY `idx_ubicacion_ruta` (`ruta`);
 
 --
 -- Indices de la tabla `unidades`
@@ -1569,7 +1575,7 @@ ALTER TABLE `usuarios`
 -- AUTO_INCREMENT de la tabla `almacenes`
 --
 ALTER TABLE `almacenes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT de la tabla `carritos`
@@ -1593,7 +1599,7 @@ ALTER TABLE `clientes`
 -- AUTO_INCREMENT de la tabla `colores`
 --
 ALTER TABLE `colores`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT de la tabla `combos`
@@ -1635,7 +1641,7 @@ ALTER TABLE `estatus`
 -- AUTO_INCREMENT de la tabla `inventario`
 --
 ALTER TABLE `inventario`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=569;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=574;
 
 --
 -- AUTO_INCREMENT de la tabla `items_carrito`
@@ -1677,7 +1683,7 @@ ALTER TABLE `pedidos`
 -- AUTO_INCREMENT de la tabla `permissions`
 --
 ALTER TABLE `permissions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=70;
 
 --
 -- AUTO_INCREMENT de la tabla `productos`
@@ -1689,7 +1695,7 @@ ALTER TABLE `productos`
 -- AUTO_INCREMENT de la tabla `producto_almacen`
 --
 ALTER TABLE `producto_almacen`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=573;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=575;
 
 --
 -- AUTO_INCREMENT de la tabla `producto_imagenes`
@@ -1713,7 +1719,7 @@ ALTER TABLE `subcategorias`
 -- AUTO_INCREMENT de la tabla `tallas`
 --
 ALTER TABLE `tallas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT de la tabla `tasas_cambio`
@@ -1725,13 +1731,13 @@ ALTER TABLE `tasas_cambio`
 -- AUTO_INCREMENT de la tabla `tipos_ubicacion`
 --
 ALTER TABLE `tipos_ubicacion`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=701;
 
 --
 -- AUTO_INCREMENT de la tabla `ubicaciones`
 --
 ALTER TABLE `ubicaciones`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=56;
 
 --
 -- AUTO_INCREMENT de la tabla `unidades`

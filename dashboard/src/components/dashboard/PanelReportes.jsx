@@ -63,9 +63,10 @@ const PanelReportes = () => {
   const thR = "p-3.5 text-right whitespace-nowrap";
 
   const exportarStockUbicacion = (tipo) => {
+    const sangria = (r) => '— '.repeat(Math.max(0, Number(r.profundidad) || 0));
     const cols = [
       { header: 'Almacén', valor: (r) => r.almacen || r.almacen_codigo || '' },
-      { header: 'Ubicación', valor: (r) => r.ruta_nombre || r.ruta || r.codigo || '' },
+      { header: 'Ubicación', valor: (r) => `${sangria(r)}${r.ruta_nombre || r.ruta || r.codigo || ''}` },
       { header: 'Tipo', valor: (r) => r.tipo_ubicacion || '' },
       { header: 'Productos', valor: (r) => Number(r.productos || 0) },
       { header: 'Unidades', valor: (r) => Number(r.unidades || 0) },
@@ -186,7 +187,10 @@ const PanelReportes = () => {
                 <tr key={u.ubicacion_id} className="hover:bg-gray-50 dark:hover:bg-gray-800/40">
                   <td className="p-3.5 text-gray-600 dark:text-gray-400">{u.almacen_codigo} <span className="text-[10px]">{u.almacen}</span></td>
                   <td className="p-3.5">
-                    <div className="font-semibold text-gray-900 dark:text-white">{u.ruta_nombre || u.ruta || u.codigo}</div>
+                    <div className="font-semibold text-gray-900 dark:text-white">
+                      <span className="text-gray-400 dark:text-gray-600">{'— '.repeat(Math.max(0, Number(u.profundidad) || 0))}</span>
+                      {u.ruta_nombre || u.ruta || u.codigo}
+                    </div>
                     <div className="font-mono text-[9px] text-gray-500">{u.ruta || u.codigo}</div>
                   </td>
                   <td className="p-3.5 text-gray-600 dark:text-gray-400">{u.tipo_ubicacion}</td>

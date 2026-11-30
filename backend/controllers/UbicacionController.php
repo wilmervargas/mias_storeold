@@ -121,7 +121,14 @@ class UbicacionController
                 if (!$resultado['ok']) {
                     responder(false, $resultado['error'], $resultado['codigo']);
                 }
-                responder(true, ['mensaje' => "Ubicacion #{$id} eliminada definitivamente"], 200);
+                $eliminadas = (int) ($resultado['eliminadas'] ?? 1);
+                responder(true, [
+                    'mensaje'         => $eliminadas > 1
+                        ? "Rama eliminada: {$eliminadas} ubicaciones"
+                        : "Ubicacion #{$id} eliminada definitivamente",
+                    'eliminadas'      => $eliminadas,
+                    'inventario_cero' => $resultado['inventario_cero'] ?? 0,
+                ], 200);
             }
 
             Ubicacion::eliminar($id);

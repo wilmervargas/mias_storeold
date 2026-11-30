@@ -15,6 +15,9 @@ Esta version amplia el proyecto original (Clases 1-3) con:
   - `productos.stock` se mantiene como total cacheado y lo
     actualizan triggers a partir de `inventario`.
 
+  Guia detallada y criterios unificados del modulo de ubicaciones:
+      GUIA_UBICACIONES_MIAS_STORE.md
+
 --------------------------------------------------------
 1. ARCHIVOS DE BASE DE DATOS
 --------------------------------------------------------
@@ -111,7 +114,8 @@ Esta version amplia el proyecto original (Clases 1-3) con:
       GET    ?url=ubicaciones/tipos
       POST   ?url=ubicaciones
       PUT    ?url=ubicaciones/{id}
-      DELETE ?url=ubicaciones/{id}
+      DELETE ?url=ubicaciones/{id}          (desactiva; exige hoja sin uso)
+      DELETE ?url=ubicaciones/{id}?fisico=1 (elimina la rama completa sin uso)
 
   Catalogos
       GET/POST      ?url=modelos   ?url=colores   ?url=tallas
