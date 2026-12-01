@@ -41,7 +41,7 @@
 
     <h2>Endpoints de lectura</h2>
     <a class="endpoint" href="?url=productos" target="_blank"><code>?url=productos</code><span class="method m-get">GET</span></a>
-    <a class="endpoint" href="?url=productos/1" target="_blank"><code>?url=productos/1</code><span class="method m-get">GET</span></a>
+    <a class="endpoint" id="link-producto" href="?url=productos" target="_blank"><code id="link-producto-texto">?url=productos/{id}</code><span class="method m-get">GET</span></a>
     <a class="endpoint" href="?url=categorias" target="_blank"><code>?url=categorias</code><span class="method m-get">GET</span></a>
     <a class="endpoint" href="?url=marcas" target="_blank"><code>?url=marcas</code><span class="method m-get">GET</span></a>
 
@@ -68,6 +68,16 @@
           dot.className = 'dot ok';
           var total = data.total != null ? data.total : (data.datos ? data.datos.length : 0);
           txt.textContent = 'Conexión OK · MySQL responde · ' + total + ' productos activos';
+
+          // El ejemplo de detalle necesita un ID existente: usamos el primero
+          // que devuelva la API (los IDs reales dependen de la base de datos).
+          var link = document.getElementById('link-producto');
+          var linkTxt = document.getElementById('link-producto-texto');
+          var primero = (data.datos && data.datos.length) ? data.datos[0] : null;
+          if (link && linkTxt && primero && primero.id) {
+            link.href = '?url=productos/' + primero.id;
+            linkTxt.textContent = '?url=productos/' + primero.id;
+          }
         } else {
           dot.className = 'dot err';
           txt.textContent = 'La API respondió con error: ' + (data.error || 'desconocido');

@@ -45,7 +45,7 @@ class ProductoController
         try {
             $producto = Producto::obtenerPorId($id);
             if (!$producto) {
-                responder(false, "Producto con ID #{$id} no encontrado", 404);
+                responder(false, "Producto con ID #{$id} no encontrado. Verifica el ID o consulta ?url=productos para ver los que existen.", 404);
             }
             responder(true, $producto, 200);
         } catch (Throwable $e) {
