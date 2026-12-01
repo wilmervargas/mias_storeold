@@ -11,6 +11,7 @@ export default defineConfig({
   css: {
     postcss: {},
   },
+<<<<<<< HEAD
   // Puerto fijo para el dashboard: la tienda (frontend) usa 5174.
   // strictPort evita que Vite cambie de puerto en silencio y rompa el
   // detector de servicios del panel (EstadoServicios.jsx).
@@ -22,4 +23,6 @@ export default defineConfig({
     port: 4173,
     strictPort: true,
   },
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
 })

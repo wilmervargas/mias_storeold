@@ -2,7 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import ModalProducto from '../components/ModalProducto';
 import { useCarrito } from '../context/CarritoContext';
 import { useEmpresa, nombreEmpresa } from '../hooks/useEmpresa';
+<<<<<<< HEAD
 import { API_BASE, imagenProductoUrl, IMAGEN_SIN_FOTO } from '../utils/api';
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
 
 export default function Tienda() {
   const { agregarAlCarrito } = useCarrito();
@@ -18,7 +21,11 @@ export default function Tienda() {
   const [seleccion, setSeleccion] = useState({});
 
   useEffect(() => {
+<<<<<<< HEAD
     fetch(`${API_BASE}/index.php?url=productos`)
+=======
+    fetch('http://localhost:8000/index.php?url=productos')
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}: Fallo de conexión con la API PHP`);
         return res.json();
@@ -202,7 +209,11 @@ export default function Tienda() {
           </h3>
           <p className="mb-2 text-xs text-plum-500 dark:text-cream-200/70">{error}</p>
           <span className="text-[10px] font-mono text-plum-400 dark:text-cream-200/40">
+<<<<<<< HEAD
             Verifica que el backend PHP esté activo en el puerto 8000.
+=======
+            Verifica tener &quot;php -S localhost:8000&quot; corriendo en backend/.
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
           </span>
         </div>
       )}
@@ -237,12 +248,20 @@ export default function Tienda() {
                   >
                     <div className="relative m-3 mb-0 aspect-square overflow-hidden rounded-[1.35rem] bg-gradient-to-br from-cream-100 via-cream-50 to-peach-100 dark:from-plum-900/70 dark:via-plum-800/50 dark:to-plum-700/40">
                       <img
+<<<<<<< HEAD
                         src={imagenProductoUrl(prod.imagen)}
                         alt={prod.nombre}
                         className="absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-500 group-hover:scale-105"
                         onError={(e) => {
                           e.target.onerror = null;
                           e.target.src = IMAGEN_SIN_FOTO;
+=======
+                        src={`http://localhost:8000/imagenes/${prod.imagen}`}
+                        alt={prod.nombre}
+                        className="absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-500 group-hover:scale-105"
+                        onError={(e) => {
+                          e.target.src = 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=500';
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
                         }}
                       />
                       <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-blush-600 shadow-sm backdrop-blur dark:bg-plum-900/75 dark:text-blush-300">

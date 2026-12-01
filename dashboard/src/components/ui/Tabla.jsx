@@ -43,8 +43,13 @@ export const Th = ({ children, align = 'left', compacta = false, className = '' 
   </th>
 );
 
+<<<<<<< HEAD
 export const Td = ({ children, align = 'left', compacta = false, className = '', rowSpan, colSpan }) => (
   <td rowSpan={rowSpan} colSpan={colSpan} className={`${compacta ? 'px-2 py-0.5' : 'p-3.5'} text-gray-700 dark:text-gray-300 ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'} ${className}`}>
+=======
+export const Td = ({ children, align = 'left', compacta = false, className = '' }) => (
+  <td className={`${compacta ? 'px-2 py-0.5' : 'p-3.5'} text-gray-700 dark:text-gray-300 ${align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'} ${className}`}>
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
     {children}
   </td>
 );

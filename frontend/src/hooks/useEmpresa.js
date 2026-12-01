@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
+<<<<<<< HEAD
 import { API_URL } from '../utils/api';
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
 
 let cache = null;
 let inflight = null;
 
+<<<<<<< HEAD
 const URL_EMPRESA = `${API_URL}empresa`;
 
 function cargarEmpresa() {
@@ -20,14 +24,32 @@ function cargarEmpresa() {
   }
   return inflight;
 }
+=======
+const API = `http://${typeof window !== 'undefined' ? window.location.hostname : 'localhost'}:8000/index.php?url=empresa`;
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
 
 export function useEmpresa() {
   const [empresa, setEmpresa] = useState(cache);
 
   useEffect(() => {
+<<<<<<< HEAD
     let vivo = true;
     cargarEmpresa().then((d) => { if (vivo && d) setEmpresa(d); });
     return () => { vivo = false; };
+=======
+    if (cache) { setEmpresa(cache); return; }
+    if (!inflight) {
+      inflight = fetch(API)
+        .then((r) => r.json())
+        .then((d) => {
+          cache = d?.success ? d.datos : null;
+          return cache;
+        })
+        .catch(() => null)
+        .finally(() => { inflight = null; });
+    }
+    inflight.then((d) => { if (d) setEmpresa(d); });
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
   }, []);
 
   return empresa;

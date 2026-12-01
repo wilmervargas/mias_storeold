@@ -8,6 +8,7 @@ const obtenerHostApi = () => {
 
 const API_BASE = `http://${obtenerHostApi()}:8000/index.php?url=`;
 
+<<<<<<< HEAD
 // Base de las imágenes subidas. Usa el mismo host desde el que se abre el
 // dashboard (no "localhost" fijo) para que las fotos funcionen también por IP.
 export const IMAGENES_BASE = `http://${obtenerHostApi()}:8000/imagenes/`;
@@ -21,6 +22,8 @@ export const imagenUrl = (valor) => {
   return IMAGENES_BASE + v.replace(/^\/+/, '').replace(/^imagenes\//i, '');
 };
 
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
 const leerRespuesta = async (res) => {
   let texto = '';
   try {

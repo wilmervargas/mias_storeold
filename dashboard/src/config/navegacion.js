@@ -2,7 +2,13 @@
 // El modulo "seguridad" se evalua con la regla especial puedeSeguridad.
 export const ACCESO_MODULO = {
   divisas: null,
+<<<<<<< HEAD
   productos: ['productos.ver', 'combos.ver', 'inventario.ver', 'movimientos.ver'],
+=======
+  productos: ['productos.ver', 'combos.ver'],
+  inventario: 'inventario.ver',
+  movimientos: 'movimientos.ver',
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
   almacenes: 'almacenes.ver',
   ubicaciones: 'ubicaciones.ver',
   categorias: 'categorias.ver',
@@ -14,7 +20,10 @@ export const ACCESO_MODULO = {
   reportes: 'reportes.ver',
   whatsapp: 'whatsapp.ver',
   empresa: 'empresa.ver',
+<<<<<<< HEAD
   limpieza: null,
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
   seguridad: null,
 };
 
@@ -28,7 +37,13 @@ export const GRUPOS_MENU = [
   {
     title: 'Operación',
     items: [
+<<<<<<< HEAD
       { id: 'productos', label: 'Productos y operaciones', icono: 'producto', hint: 'Productos, combos, inventario y movimientos/kardex' },
+=======
+      { id: 'productos', label: 'Productos y combos', icono: 'producto', hint: 'SKUs, variantes y combos' },
+      { id: 'inventario', label: 'Inventario', icono: 'inventario', hint: 'Stock por ubicación' },
+      { id: 'movimientos', label: 'Movimientos / Kardex', icono: 'movimiento', hint: 'Entradas, salidas y ajustes' },
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
     ],
   },
   {
@@ -57,7 +72,10 @@ export const GRUPOS_MENU = [
     items: [
       { id: 'empresa', label: 'Empresa', icono: 'ajustes', hint: 'Datos fiscales, contacto y logo' },
       { id: 'whatsapp', label: 'WhatsApp', icono: 'whatsapp', hint: 'Conexión y envío de mensajes' },
+<<<<<<< HEAD
       { id: 'limpieza', label: 'Limpiar datos', icono: 'alerta', hint: 'Eliminar datos operativos y conservar catálogos base', soloSuperusuario: true },
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
     ],
   },
   {

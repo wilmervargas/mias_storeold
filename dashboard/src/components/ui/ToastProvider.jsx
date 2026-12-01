@@ -28,9 +28,15 @@ let contador = 0;
 
 const esDuplicado = (msg = '') => /duplicad|ya existe|ya se encuentra|ya está registrado|ya esta registrado|unique|repetid|c[oó]digo.*existe|existe.*c[oó]digo|duplicate entry|integrity constraint violation|sqlstate\[23000\]|1062/i.test(String(msg));
 
+<<<<<<< HEAD
 const mensajeAmigable = (msg = '', conservar = false) => {
   const raw = String(msg || '');
   if (!conservar && esDuplicado(raw)) {
+=======
+const mensajeAmigable = (msg = '') => {
+  const raw = String(msg || '');
+  if (esDuplicado(raw)) {
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
     const m = raw.match(/Duplicate entry '([^']+)'/i);
     const valor = m?.[1] ? ` ("${m[1]}")` : '';
     return `Ya existe un registro con ese valor${valor}. Verifica los datos e inténtalo de nuevo con un valor diferente.`;
@@ -38,6 +44,7 @@ const mensajeAmigable = (msg = '', conservar = false) => {
   return raw;
 };
 
+<<<<<<< HEAD
 const TONOS = {
   error: {
     borde: 'border-rose-200 dark:border-rose-500/30',
@@ -51,6 +58,8 @@ const TONOS = {
   },
 };
 
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
   const [dialogo, setDialogo] = useState(null);
@@ -62,6 +71,7 @@ export const ToastProvider = ({ children }) => {
   const agregar = useCallback((tipo, mensaje) => {
     const msg = String(mensaje ?? '');
     if (tipo === 'error' && esDuplicado(msg)) {
+<<<<<<< HEAD
       const esPresentacion = /presentaci[oó]n/i.test(msg);
       setDialogo({
         mensaje: mensajeAmigable(msg, esPresentacion),
@@ -71,6 +81,9 @@ export const ToastProvider = ({ children }) => {
           ? 'Ya existe una presentación con esos mismos datos. Cambia el almacén, la ubicación, el color o la talla, o edita la presentación existente.'
           : 'Verifica el código o dato ingresado. Si ya existe otro registro con el mismo valor, usa uno diferente o edita el registro existente.',
       });
+=======
+      setDialogo({ mensaje: mensajeAmigable(msg) });
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
       return;
     }
     const id = ++contador;
@@ -116,6 +129,7 @@ export const ToastProvider = ({ children }) => {
 
       {dialogo && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={() => setDialogo(null)}>
+<<<<<<< HEAD
           <div className={`w-full max-w-md rounded-2xl border ${(TONOS[dialogo.tono] || TONOS.error).borde} bg-white dark:bg-gray-900 shadow-2xl`} onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start gap-3 p-5">
               <div className={`shrink-0 grid h-11 w-11 place-items-center rounded-xl ${(TONOS[dialogo.tono] || TONOS.error).icono}`}>
@@ -133,6 +147,23 @@ export const ToastProvider = ({ children }) => {
             </div>
             <div className="flex justify-end gap-2 border-t border-gray-100 dark:border-gray-800 px-5 py-3">
               <button type="button" onClick={() => setDialogo(null)} className={`rounded-xl px-4 py-2 text-[11px] font-bold text-white transition-colors ${(TONOS[dialogo.tono] || TONOS.error).boton}`}>Entendido</button>
+=======
+          <div className="w-full max-w-md rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-gray-900 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start gap-3 p-5">
+              <div className="shrink-0 grid h-11 w-11 place-items-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
+                <Icono nombre="alerta" className="w-5 h-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-bold text-gray-900 dark:text-white">No se pudo guardar</h3>
+                <p className="mt-1 text-[12px] leading-relaxed text-gray-600 dark:text-gray-300">{dialogo.mensaje}</p>
+                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
+                  Verifica el código o dato ingresado. Si ya existe otro registro con el mismo valor, usa uno diferente o edita el registro existente.
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-gray-100 dark:border-gray-800 px-5 py-3">
+              <button type="button" onClick={() => setDialogo(null)} className="rounded-xl bg-rose-600 px-4 py-2 text-[11px] font-bold text-white hover:bg-rose-700 transition-colors">Entendido</button>
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
             </div>
           </div>
         </div>

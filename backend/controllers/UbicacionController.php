@@ -33,14 +33,24 @@ class UbicacionController
         }
     }
 
+<<<<<<< HEAD
     /** GET /?url=ubicaciones/sugerir&almacen=1&tipo=2 */
+=======
+    /** GET /?url=ubicaciones/sugerir&almacen=1&tipo=2&padre=1 */
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
     public function sugerir(): void
     {
         try {
             $almacen = isset($_GET['almacen']) ? (int) $_GET['almacen'] : 0;
             $tipo    = isset($_GET['tipo']) ? (int) $_GET['tipo'] : 0;
+<<<<<<< HEAD
 
             responder(true, Ubicacion::sugerir($almacen, $tipo), 200);
+=======
+            $padre   = isset($_GET['padre']) && $_GET['padre'] !== '' ? (int) $_GET['padre'] : null;
+
+            responder(true, Ubicacion::sugerir($almacen, $tipo, $padre), 200);
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
         } catch (InvalidArgumentException $e) {
             responder(false, $e->getMessage(), 400);
         } catch (Throwable $e) {
@@ -122,7 +132,13 @@ class UbicacionController
                 }
                 $eliminadas = (int) ($resultado['eliminadas'] ?? 1);
                 responder(true, [
+<<<<<<< HEAD
                     'mensaje'         => "Ubicacion #{$id} eliminada definitivamente",
+=======
+                    'mensaje'         => $eliminadas > 1
+                        ? "Rama eliminada: {$eliminadas} ubicaciones"
+                        : "Ubicacion #{$id} eliminada definitivamente",
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
                     'eliminadas'      => $eliminadas,
                     'inventario_cero' => $resultado['inventario_cero'] ?? 0,
                 ], 200);
@@ -143,6 +159,7 @@ class UbicacionController
     {
         $errores = [];
         if (empty($datos['almacen_id'])) $errores[] = 'Debes indicar el almacen';
+<<<<<<< HEAD
 
         $niveles = ['general', 'area', 'zona', 'sector', 'pasillo', 'estante', 'nivel', 'posicion', 'caja', 'vitrina'];
         $hayNivel = false;
@@ -156,6 +173,10 @@ class UbicacionController
             $errores[] = 'Debes indicar al menos el nivel General o el Area';
         }
 
+=======
+        if (empty($datos['idtipo_ubicacion'])) $errores[] = 'Debes indicar el tipo de ubicacion';
+        if (empty($datos['nombre'])) $errores[] = 'El nombre de la ubicacion es obligatorio';
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
         return $errores;
     }
 }
