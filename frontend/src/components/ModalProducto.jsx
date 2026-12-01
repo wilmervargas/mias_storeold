@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import { useCarrito } from '../context/CarritoContext';
 import { useEmpresa, nombreEmpresa } from '../hooks/useEmpresa';
+<<<<<<< HEAD
 import { imagenProductoUrl, IMAGEN_SIN_FOTO } from '../utils/api';
+=======
+<<<<<<< HEAD
+import { imagenProductoUrl, IMAGEN_SIN_FOTO } from '../utils/api';
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
 export default function ModalProducto({ producto, onClose }) {
     const { agregarAlCarrito } = useCarrito();
@@ -38,12 +45,26 @@ export default function ModalProducto({ producto, onClose }) {
                     {/* Imagen */}
                     <div className="flex items-center justify-center border-b border-cream-200 bg-gradient-to-br from-cream-100 via-cream-50 to-peach-100 p-8 md:border-b-0 md:border-r dark:border-plum-700 dark:from-plum-900/70 dark:via-plum-800/50 dark:to-plum-700/50">
                         <img
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                             src={imagenProductoUrl(producto.imagen)}
                             alt={producto.nombre}
                             className="max-h-64 object-contain drop-shadow-sm"
                             onError={(e) => {
                                 e.target.onerror = null;
                                 e.target.src = IMAGEN_SIN_FOTO;
+<<<<<<< HEAD
+=======
+=======
+                            src={`http://localhost:8000/imagenes/${producto.imagen}`}
+                            alt={producto.nombre}
+                            className="max-h-64 object-contain drop-shadow-sm"
+                            onError={(e) => {
+                                e.target.src = 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=500';
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                             }}
                         />
                     </div>

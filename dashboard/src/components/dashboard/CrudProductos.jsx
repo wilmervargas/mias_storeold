@@ -1,5 +1,13 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
+<<<<<<< HEAD
 import { api, imagenUrl } from '../../services/api';
+=======
+<<<<<<< HEAD
+import { api, imagenUrl } from '../../services/api';
+=======
+import { api } from '../../services/api';
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 import { useDebounce } from '../../hooks/useDebounce';
 import { useConfirm } from '../ui/ConfirmProvider';
 import { useToast } from '../ui/ToastProvider';
@@ -427,6 +435,10 @@ const CrudProductos = () => {
             <Th compacta>Categoría / Marca</Th>
             <Th compacta align="right">Stock total</Th>
             <Th compacta align="right">Precio / Costo</Th>
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
             <th colSpan={4} className="border-l-2 border-purple-200 p-0 text-left dark:border-purple-500/30">
               <table className="w-full table-fixed text-[10px]">
                 <thead>
@@ -439,6 +451,15 @@ const CrudProductos = () => {
                 </thead>
               </table>
             </th>
+<<<<<<< HEAD
+=======
+=======
+            <Th compacta className="border-l-2 border-purple-200 dark:border-purple-500/30">Almacén</Th>
+            <Th compacta>Ubicación</Th>
+            <Th compacta>C/Talla</Th>
+            <Th compacta align="right">Stock</Th>
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
             <Th compacta align="center">Acciones</Th>
           </>
         }
@@ -505,7 +526,15 @@ const CrudProductos = () => {
               <tr className={`transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/40 ${!activo ? 'bg-rose-50/60 dark:bg-rose-500/5' : ''}`}>
                 <Td compacta>
                   <img
+<<<<<<< HEAD
                     src={imagenUrl(producto.imagen)}
+=======
+<<<<<<< HEAD
+                    src={imagenUrl(producto.imagen)}
+=======
+                    src={`http://localhost:8000/imagenes/${producto.imagen}`}
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                     alt={producto.nombre}
                     title="Doble clic para ver detalle"
                     onDoubleClick={() => setProductoVer(producto)}
@@ -538,6 +567,10 @@ const CrudProductos = () => {
                   <span className="block text-gray-900 dark:text-gray-100">{rangoPrecio}</span>
                   <span className="block text-[10px] text-gray-500">Costo {rangoCosto}</span>
                 </Td>
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                 <Td colSpan={4} className="border-l-2 border-purple-200 p-0 align-top dark:border-purple-500/30">
                   {gruposAlmacen.length === 0 ? (
                     <div className="px-2 py-1 text-gray-500">-</div>
@@ -586,6 +619,94 @@ const CrudProductos = () => {
                         ))}
                       </tbody>
                     </table>
+<<<<<<< HEAD
+=======
+=======
+                <Td compacta className="border-l-2 border-purple-200 text-[11px] align-top dark:border-purple-500/30">
+                  {gruposAlmacen.length === 0 ? (
+                    <span className="text-gray-500">-</span>
+                  ) : (
+                    <div className="space-y-0">
+                      {gruposAlmacen.map((grupo, gIdx) => (
+                        <div key={`${producto.id}-almg-${grupo.key}-${gIdx}`} className={`${gIdx > 0 ? '' : ''}`}>
+                          {grupo.items.map((item, iIdx) => (
+                            <div key={`${producto.id}-${item.fila.id}-${grupo.key}-a-${iIdx}`} className={`min-h-[20px] flex flex-col justify-center ${iIdx > 0 ? '' : ''}`}>
+                              {iIdx === 0 ? (
+                                grupo.almacen ? (
+                                  <span className="rounded-md bg-cyan-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-700 dark:bg-cyan-500/10 dark:text-cyan-300">
+                                    {grupo.almacen.codigo}
+                                  </span>
+                                ) : <span className="text-gray-500">Sin almacén</span>
+                              ) : null}
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Td>
+                <Td compacta className="text-[11px] align-top">
+                  {gruposAlmacen.length === 0 ? (
+                    <span className="text-gray-500">-</span>
+                  ) : (
+                    <div className="space-y-0">
+                      {gruposAlmacen.map((grupo, gIdx) => (
+                        <div key={`${producto.id}-ubg-${grupo.key}-${gIdx}`} className={`${gIdx > 0 ? '' : ''}`}>
+                          {grupo.items.map((item, iIdx) => {
+                            const ubics = Array.isArray(item.fila?.ubicaciones)
+                              ? item.fila.ubicaciones.filter((u) => !grupo.almacen?.almacen_id || Number(u.almacen_id) === Number(grupo.almacen.almacen_id))
+                              : [];
+                            const ubicCod = [...new Set(ubics.map((u) => u.ruta_nombre || u.ruta || u.ubicacion_codigo || u.codigo).filter(Boolean))].join(', ');
+                            return (
+                              <div key={`${producto.id}-${item.fila.id}-${grupo.key}-u-${iIdx}`} className={`min-h-[20px] flex flex-col justify-center ${iIdx > 0 ? '' : ''}`}>
+                                <span className="font-mono text-[10px] text-gray-600 dark:text-gray-300">{ubicCod || '-'}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Td>
+                <Td compacta className="text-[11px] align-top">
+                  {gruposAlmacen.length === 0 ? (
+                    <span className="text-gray-500">-</span>
+                  ) : (
+                    <div className="space-y-0">
+                      {gruposAlmacen.map((grupo, gIdx) => (
+                        <div key={`${producto.id}-ctg-${grupo.key}-${gIdx}`} className={`${gIdx > 0 ? '' : ''}`}>
+                          {grupo.items.map(({ fila }, iIdx) => (
+                            <div key={`${producto.id}-${fila.id}-${grupo.key}-ct-${iIdx}`} className={`min-h-[20px] flex flex-wrap items-center content-center gap-1.5 ${iIdx > 0 ? '' : ''}`}>
+                              <span className="w-4 h-4 rounded-full border border-gray-300 shadow-sm dark:border-gray-600 shrink-0" style={{ background: fila.color_hex || '#d1d5db' }} title={fila.color || ''} />
+                              <span className="rounded bg-gray-200 px-1.5 py-0.5 text-[10px] font-bold text-gray-600 dark:bg-gray-800 dark:text-gray-300">{fila.talla || '-'}</span>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Td>
+                <Td compacta align="right" className="align-top">
+                  {gruposAlmacen.length === 0 ? (
+                    <span className="text-gray-500">-</span>
+                  ) : (
+                    <div className="space-y-0">
+                      {gruposAlmacen.map((grupo, gIdx) => (
+                        <div key={`${producto.id}-stg-${grupo.key}-${gIdx}`} className={`${gIdx > 0 ? '' : ''}`}>
+                          {grupo.items.map(({ fila, almacen }, iIdx) => {
+                            const stockFila = Number(almacen?.stock ?? fila.stock ?? 0);
+                            return (
+                              <div key={`${producto.id}-${fila.id}-${grupo.key}-st-${iIdx}`} className={`min-h-[20px] flex items-center justify-end gap-1 ${iIdx > 0 ? '' : ''}`}>
+                                <span className={`font-bold ${stockFila <= 0 ? 'text-rose-500' : 'text-gray-900 dark:text-white'}`}>{stockFila}</span>
+                                <span className="text-[10px] text-gray-500">{producto.unidad_abreviatura || producto.unidad_medida || ''}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                   )}
                 </Td>
                 <Td compacta align="center"><Acciones>

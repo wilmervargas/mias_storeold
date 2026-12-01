@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
+<<<<<<< HEAD
 import { imagenUrl } from '../../services/api';
+=======
+<<<<<<< HEAD
+import { imagenUrl } from '../../services/api';
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
 const MAX = 6;
 const PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
@@ -43,7 +50,15 @@ const DropzoneImagen = ({ imagenesActuales = [], onNuevosChange, onEliminarExist
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         {imagenesActuales.map((img) => (
           <div key={`ex-${img.id}`} className="relative group rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-900 overflow-hidden aspect-square">
+<<<<<<< HEAD
             <img src={img.url || imagenUrl(img.imagen)} alt="producto" className="w-full h-full object-contain" />
+=======
+<<<<<<< HEAD
+            <img src={img.url || imagenUrl(img.imagen)} alt="producto" className="w-full h-full object-contain" />
+=======
+            <img src={img.url || `http://localhost:8000/imagenes/${img.imagen}`} alt="producto" className="w-full h-full object-contain" />
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
             {!soloLectura && (
               <button type="button" onClick={() => onEliminarExistente?.(img.id)} className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] leading-none opacity-90 hover:opacity-100">×</button>
             )}

@@ -110,6 +110,10 @@ class SeguridadController
         }
     }
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     /** POST /?url=seguridad/limpiar-datos (solo superusuario) */
     public function limpiarDatos(): void
     {
@@ -254,6 +258,11 @@ class SeguridadController
         return array_values(array_filter($ids, static fn(int $id): bool => $id > 0));
     }
 
+<<<<<<< HEAD
+=======
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     private function longitud(string $texto): int
     {
         return function_exists('mb_strlen') ? mb_strlen($texto, 'UTF-8') : strlen($texto);

@@ -3,11 +3,21 @@ import Icono from '../ui/Icono';
 import { api } from '../../services/api';
 
 const host = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 const PUERTO_ACTUAL = typeof window !== 'undefined' ? Number(window.location.port || 0) : 0;
 
 // Puertos donde puede vivir la tienda (frontend). El dashboard usa 5173,
 // por eso se prueba primero 5174 (puerto fijo de la tienda).
 const PUERTOS_FRONTEND = [5174, 5173, 4174, 4173];
+<<<<<<< HEAD
+=======
+=======
+const FRONTEND_URL = `http://${host}:5173`;
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
 const SERVICIOS = [
   { id: 'backend', short: 'BK', label: 'Backend', icono: 'servidor' },
@@ -27,6 +37,10 @@ async function ping(url, opciones = {}) {
       signal: ctrl.signal,
       cache: 'no-store',
     });
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     return opciones.acceptOpaque ? true : res.ok;
   } catch {
     return false;
@@ -54,6 +68,19 @@ async function leerPagina(url, timeout = 2500) {
 
 const pareceDashboard = (html) => /Admin Dashboard|Panel administrativo/i.test(html);
 
+<<<<<<< HEAD
+=======
+=======
+    clearTimeout(timer);
+    return opciones.acceptOpaque ? true : res.ok;
+  } catch {
+    clearTimeout(timer);
+    return false;
+  }
+}
+
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 export default function EstadoServicios() {
   const [estado, setEstado] = useState(() =>
     Object.fromEntries(SERVICIOS.map((s) => [s.id, 'checking']))
@@ -71,6 +98,10 @@ export default function EstadoServicios() {
     return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', esc); };
   }, [abierto]);
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   const comprobar = useCallback(async () => {
     setComprobando(true);
     setEstado({
@@ -97,11 +128,48 @@ export default function EstadoServicios() {
         // Algunos servidores Vite no exponen el HTML por CORS: si el puerto
         // responde (aunque sea "opaque"), lo damos por activo.
         if (await ping(url, { mode: 'no-cors', acceptOpaque: true, timeout: 2500 })) return true;
+<<<<<<< HEAD
+=======
+=======
+  const comprobar = useCallback(async (completo = false) => {
+    setComprobando(true);
+    setEstado((prev) => ({
+      backend: 'checking',
+      dashboard: 'up',
+      frontend: completo ? 'checking' : (prev.frontend || 'checking'),
+      whatsapp: 'checking',
+    }));
+
+    const detectarFrontend = async () => {
+      // Solo en verificación completa/manual para evitar ruido ERR_CONNECTION_REFUSED en consola.
+      for (const puerto of [5173, 4173]) {
+        const url = `http://${host}:${puerto}`;
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2500);
+          const res = await fetch(url, { mode: 'cors', cache: 'no-store', signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const html = await res.text();
+          const esDashboard = /Admin Dashboard|dashboard/i.test(html) && /Mia's Store|mias/i.test(html);
+          const esFrontend = !esDashboard && (/Mia's Store|Tienda|Vite/i.test(html));
+          if (esFrontend) return true;
+          if (esDashboard) continue;
+          return true;
+        } catch {
+          // ignorar
+        }
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       }
       return false;
     };
 
     const [backend, whatsapp, frontend] = await Promise.all([
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       api.get('empresa').then((r) => r.success === true).catch(() => false),
       api.get('whatsapp/estado').then((r) => Boolean(r?.success && r?.datos?.connected)).catch(() => false),
       detectarFrontend(),
@@ -113,12 +181,38 @@ export default function EstadoServicios() {
       frontend: frontend ? 'up' : 'down',
       whatsapp: whatsapp ? 'up' : 'down',
     });
+<<<<<<< HEAD
+=======
+=======
+      api.get('empresa').then((r) => r.success === true || r.error !== 'No se pudo conectar con el servidor. Verifica que el backend PHP este activo.').catch(() => false),
+      api.get('whatsapp/estado').then((r) => Boolean(r?.success && r?.datos?.connected)).catch(() => false),
+      completo ? detectarFrontend() : Promise.resolve(null),
+    ]);
+
+    setEstado((prev) => ({
+      backend: backend ? 'up' : 'down',
+      dashboard: 'up',
+      frontend: frontend === null ? prev.frontend : (frontend ? 'up' : 'down'),
+      whatsapp: whatsapp ? 'up' : 'down',
+    }));
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     setComprobando(false);
   }, []);
 
   useEffect(() => {
+<<<<<<< HEAD
     comprobar();
     const t = setInterval(() => comprobar(), 60000);
+=======
+<<<<<<< HEAD
+    comprobar();
+    const t = setInterval(() => comprobar(), 60000);
+=======
+    comprobar(false);
+    const t = setInterval(() => comprobar(false), 60000);
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     return () => clearInterval(t);
   }, [comprobar]);
 
@@ -141,7 +235,15 @@ export default function EstadoServicios() {
           <button
             key={s.id}
             type="button"
+<<<<<<< HEAD
             onClick={() => { setAbierto((v) => !v); comprobar(); }}
+=======
+<<<<<<< HEAD
+            onClick={() => { setAbierto((v) => !v); comprobar(); }}
+=======
+            onClick={() => { setAbierto((v) => !v); comprobar(true); }}
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
             className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-black tracking-wide transition ${
               estado[s.id] === 'up'
                 ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
@@ -164,7 +266,15 @@ export default function EstadoServicios() {
             <p className="text-[11px] font-black text-gray-900 dark:text-white">Servicios (BK/ DH/ FR/ WS)</p>
             <button
               type="button"
+<<<<<<< HEAD
               onClick={() => comprobar()}
+=======
+<<<<<<< HEAD
+              onClick={() => comprobar()}
+=======
+              onClick={() => comprobar(true)}
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
               disabled={comprobando}
               className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50"
               title="Volver a verificar"

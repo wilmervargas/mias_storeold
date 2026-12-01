@@ -63,9 +63,22 @@ const PanelReportes = () => {
   const thR = "p-3.5 text-right whitespace-nowrap";
 
   const exportarStockUbicacion = (tipo) => {
+<<<<<<< HEAD
     const cols = [
       { header: 'Almacén', valor: (r) => r.almacen || r.almacen_codigo || '' },
       { header: 'Ubicación', valor: (r) => r.ruta_nombre || r.ruta || r.codigo || '' },
+=======
+<<<<<<< HEAD
+    const cols = [
+      { header: 'Almacén', valor: (r) => r.almacen || r.almacen_codigo || '' },
+      { header: 'Ubicación', valor: (r) => r.ruta_nombre || r.ruta || r.codigo || '' },
+=======
+    const sangria = (r) => '— '.repeat(Math.max(0, Number(r.profundidad) || 0));
+    const cols = [
+      { header: 'Almacén', valor: (r) => r.almacen || r.almacen_codigo || '' },
+      { header: 'Ubicación', valor: (r) => `${sangria(r)}${r.ruta_nombre || r.ruta || r.codigo || ''}` },
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       { header: 'Tipo', valor: (r) => r.tipo_ubicacion || '' },
       { header: 'Productos', valor: (r) => Number(r.productos || 0) },
       { header: 'Unidades', valor: (r) => Number(r.unidades || 0) },
@@ -187,6 +200,13 @@ const PanelReportes = () => {
                   <td className="p-3.5 text-gray-600 dark:text-gray-400">{u.almacen_codigo} <span className="text-[10px]">{u.almacen}</span></td>
                   <td className="p-3.5">
                     <div className="font-semibold text-gray-900 dark:text-white">
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+                      <span className="text-gray-400 dark:text-gray-600">{'— '.repeat(Math.max(0, Number(u.profundidad) || 0))}</span>
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                       {u.ruta_nombre || u.ruta || u.codigo}
                     </div>
                     <div className="font-mono text-[9px] text-gray-500">{u.ruta || u.codigo}</div>

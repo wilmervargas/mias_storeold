@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../services/api';
 import { useConfirm } from '../ui/ConfirmProvider';
+<<<<<<< HEAD
 import { useToast } from '../ui/ToastProvider';
+=======
+<<<<<<< HEAD
+import { useToast } from '../ui/ToastProvider';
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 import DropzoneImagen from './DropzoneImagen';
 import Modal from '../ui/Modal';
 import Boton from '../ui/Boton';
@@ -44,7 +51,14 @@ const normalizarFila = (f = {}, defaults = {}) => ({
 
 const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = false }) => {
   const confirmar = useConfirm();
+<<<<<<< HEAD
   const toast = useToast();
+=======
+<<<<<<< HEAD
+  const toast = useToast();
+=======
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   const editando = Boolean(productoEditar?.id);
   const filasIniciales = useMemo(() => {
     const filas = productoEditar?.filas;
@@ -212,6 +226,10 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
   });
 
   const eliminarImagenExistente = async (imgId) => {
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     const imagen = imagenesExistentes.find((x) => Number(x.id) === Number(imgId));
     const ok = await confirmar({
       titulo: 'Eliminar imagen',
@@ -234,6 +252,15 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
     } else {
       alert(res.error || 'No se pudo eliminar la imagen');
     }
+<<<<<<< HEAD
+=======
+=======
+    if (!window.confirm('¿Eliminar esta imagen?')) return;
+    const res = await api.delete('productos/imagenes', imgId);
+    if (res.success) setImagenesExistentes((prev) => prev.filter((x) => x.id !== imgId));
+    else alert(res.error || 'No se pudo eliminar la imagen');
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   };
 
   const guardarStockInicial = async () => {
@@ -408,7 +435,15 @@ const ModalProducto = ({ productoEditar, onClose, onGuardado, soloLectura = fals
 
     if (!res.success) {
       setGuardando(false);
+<<<<<<< HEAD
       toast.error(res.error || (res.errores || []).join('\n') || 'Ocurrió un error al guardar');
+=======
+<<<<<<< HEAD
+      toast.error(res.error || (res.errores || []).join('\n') || 'Ocurrió un error al guardar');
+=======
+      alert(res.error || (res.errores || []).join('\n') || 'Ocurrió un error al guardar');
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       return;
     }
 

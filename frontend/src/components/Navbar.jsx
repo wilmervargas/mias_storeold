@@ -1,4 +1,12 @@
+<<<<<<< HEAD
 import React, { useState } from 'react';
+=======
+<<<<<<< HEAD
+import React, { useState } from 'react';
+=======
+import React from 'react';
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 import { useTheme } from '../context/ThemeContext';
 import { useCarrito } from '../context/CarritoContext';
 import { useEmpresa, nombreEmpresa } from '../hooks/useEmpresa';
@@ -8,8 +16,17 @@ export default function Navbar() {
     const { totalArticulos, totalPrecio } = useCarrito();
     const empresa = useEmpresa();
     const nombre = nombreEmpresa(empresa);
+<<<<<<< HEAD
     const [logoError, setLogoError] = useState(false);
     const logo = !logoError && empresa?.logo_url ? empresa.logo_url : null;
+=======
+<<<<<<< HEAD
+    const [logoError, setLogoError] = useState(false);
+    const logo = !logoError && empresa?.logo_url ? empresa.logo_url : null;
+=======
+    const logo = empresa?.logo_url || null;
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
     return (
         <nav className={`sticky top-0 z-40 px-6 py-4 border-b backdrop-blur-md transition-colors duration-300 ${isDark ? 'bg-slate-900/90 border-slate-800 text-white' : 'bg-white/90 border-slate-200 text-slate-800'
@@ -17,7 +34,15 @@ export default function Navbar() {
             <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     {logo ? (
+<<<<<<< HEAD
                         <img src={logo} alt={nombre} onError={() => setLogoError(true)} className="w-10 h-10 rounded-xl object-contain bg-white" />
+=======
+<<<<<<< HEAD
+                        <img src={logo} alt={nombre} onError={() => setLogoError(true)} className="w-10 h-10 rounded-xl object-contain bg-white" />
+=======
+                        <img src={logo} alt={nombre} className="w-10 h-10 rounded-xl object-contain bg-white" />
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                     ) : (
                         <div className="w-10 h-10 rounded-xl bg-pink-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-pink-500/25">
                             {String(nombre).trim().charAt(0).toUpperCase() || 'M'}

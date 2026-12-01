@@ -3,7 +3,15 @@ import Modal from '../ui/Modal';
 import Boton from '../ui/Boton';
 import Icono from '../ui/Icono';
 import { BadgeEstado } from '../ui/Tabla';
+<<<<<<< HEAD
 import { api, imagenUrl } from '../../services/api';
+=======
+<<<<<<< HEAD
+import { api, imagenUrl } from '../../services/api';
+=======
+import { api } from '../../services/api';
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
 const fmt = (v) => {
   const n = Number(v);
@@ -46,10 +54,23 @@ function normalizarImagenes(producto, imgsApi) {
   };
   const toUrl = (img) => {
     if (!img) return null;
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     if (typeof img === 'string') return imagenUrl(img);
     const raw = img.url || img.imagen || img.ruta || img.archivo || img.nombre;
     if (!raw) return null;
     return imagenUrl(raw);
+<<<<<<< HEAD
+=======
+=======
+    if (typeof img === 'string') return img.startsWith('http') ? img : `http://localhost:8000/imagenes/${img}`;
+    const raw = img.url || img.imagen || img.ruta || img.archivo || img.nombre;
+    if (!raw) return null;
+    return String(raw).startsWith('http') ? String(raw) : `http://localhost:8000/imagenes/${raw}`;
+>>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
+>>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   };
   if (Array.isArray(imgsApi)) imgsApi.forEach((img) => push(toUrl(img)));
   if (Array.isArray(producto?.imagenes)) producto.imagenes.forEach((img) => push(toUrl(img)));
