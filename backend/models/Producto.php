@@ -11,10 +11,6 @@ class Producto
     {
         return "SELECT
                     p.id, p.producto_base_id, p.es_base, p.nombre, p.descripcion,
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                     p.precio, p.preciofull, p.costo, p.stock, p.stock_inicial, p.stock_minimo, p.stock_maximo,
                     -- Las presentaciones (es_base = 0) heredan la imagen del producto base
                     -- cuando no tienen una propia, para que la tienda muestre la foto
@@ -29,12 +25,6 @@ class Producto
                           LIMIT 1),
                         p.imagen
                     ) AS imagen,
-<<<<<<< HEAD
-=======
-=======
-                    p.precio, p.preciofull, p.costo, p.stock, p.stock_inicial, p.stock_minimo, p.stock_maximo, p.imagen,
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                     p.estrellas, p.idestatus, p.idcategoria, p.idsubcategoria,
                     p.idmarca, p.idmodelo, p.idcolor, p.idtalla, p.idunidad,
                     p.sku_base, p.codigo_producto, p.codigo_detalle, p.codigo_barras, p.unidad_medida,

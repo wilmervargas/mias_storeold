@@ -3,30 +3,14 @@ import Icono from '../ui/Icono';
 import { useAuth } from '../../context/AuthContext';
 import CrudProductos from './CrudProductos';
 import CrudCombos from './CrudCombos';
-<<<<<<< HEAD
 import CrudInventario from './CrudInventario';
 import CrudMovimientos from './CrudMovimientos';
-=======
-<<<<<<< HEAD
-import CrudInventario from './CrudInventario';
-import CrudMovimientos from './CrudMovimientos';
-=======
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
 const TABS = [
   { id: 'productos', label: 'Productos', icono: 'producto', permiso: 'productos.ver' },
   { id: 'combos', label: 'Combos', icono: 'capas', permiso: 'combos.ver' },
-<<<<<<< HEAD
   { id: 'inventario', label: 'Inventario', icono: 'inventario', permiso: 'inventario.ver' },
   { id: 'movimientos', label: 'Movimientos / Kardex', icono: 'movimiento', permiso: 'movimientos.ver' },
-=======
-<<<<<<< HEAD
-  { id: 'inventario', label: 'Inventario', icono: 'inventario', permiso: 'inventario.ver' },
-  { id: 'movimientos', label: 'Movimientos / Kardex', icono: 'movimiento', permiso: 'movimientos.ver' },
-=======
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 ];
 
 const ModuloProductos = ({ tabInicial = 'productos' }) => {
@@ -65,16 +49,8 @@ const ModuloProductos = ({ tabInicial = 'productos' }) => {
       <div>
         {tab === 'productos' && tabs.some((t) => t.id === 'productos') ? <CrudProductos /> : null}
         {tab === 'combos' && tabs.some((t) => t.id === 'combos') ? <CrudCombos /> : null}
-<<<<<<< HEAD
         {tab === 'inventario' && tabs.some((t) => t.id === 'inventario') ? <CrudInventario /> : null}
         {tab === 'movimientos' && tabs.some((t) => t.id === 'movimientos') ? <CrudMovimientos /> : null}
-=======
-<<<<<<< HEAD
-        {tab === 'inventario' && tabs.some((t) => t.id === 'inventario') ? <CrudInventario /> : null}
-        {tab === 'movimientos' && tabs.some((t) => t.id === 'movimientos') ? <CrudMovimientos /> : null}
-=======
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       </div>
     </div>
   );

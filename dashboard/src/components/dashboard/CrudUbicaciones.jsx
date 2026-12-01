@@ -11,10 +11,6 @@ import { Acciones, BadgeEstado, Tabla, Td, Th } from '../ui/Tabla';
 import { exportarExcel, exportarPDF } from '../../utils/reportes';
 import { fmtNumero } from '../../utils/formato';
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 const CAMPOS = ['general', 'area', 'zona', 'sector', 'pasillo', 'estante', 'nivel', 'posicion', 'caja', 'vitrina'];
 const ORDEN = ['area', 'zona', 'sector', 'pasillo', 'estante', 'nivel', 'posicion', 'caja', 'vitrina'];
 
@@ -58,21 +54,6 @@ const camposHasta = (final) => {
 };
 
 const rutaDe = (form) => CAMPOS.map((c) => String(form[c] || '').trim()).filter(Boolean);
-<<<<<<< HEAD
-=======
-=======
-const vacio = { almacen_id: '', padre_id: '', idtipo_ubicacion: '', codigo: '', nombre: '' };
-
-const esTipoGeneral = (tipo) =>
-  String(tipo?.prefijo || '').toUpperCase() === 'GEN' ||
-  String(tipo?.nombre || '').toLowerCase() === 'general';
-
-const esUbicacionGeneral = (ubicacion) =>
-  Number(ubicacion?.es_default) === 1 ||
-  String(ubicacion?.tipo_prefijo || '').toUpperCase() === 'GEN' ||
-  String(ubicacion?.tipo_ubicacion || '').toLowerCase() === 'general';
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
 const CrudUbicaciones = () => {
   const confirmar = useConfirm();
@@ -88,19 +69,8 @@ const CrudUbicaciones = () => {
   const [editando, setEditando] = useState(null);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [guardando, setGuardando] = useState(false);
-<<<<<<< HEAD
   const [paso, setPaso] = useState(0);
   const [codigoAuto, setCodigoAuto] = useState(true);
-=======
-<<<<<<< HEAD
-  const [paso, setPaso] = useState(0);
-  const [codigoAuto, setCodigoAuto] = useState(true);
-=======
-  const [sugerencia, setSugerencia] = useState(null);
-  const [codigoAuto, setCodigoAuto] = useState(true);
-  const [nombreAuto, setNombreAuto] = useState(true);
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
   const qDebounced = useDebounce(filtros.q);
 
@@ -133,15 +103,7 @@ const CrudUbicaciones = () => {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-<<<<<<< HEAD
   // Ubicaciones del almacén del formulario: sirve para saber si ya existe una General.
-=======
-<<<<<<< HEAD
-  // Ubicaciones del almacén del formulario: sirve para saber si ya existe una General.
-=======
-  // Ubicaciones del almacén seleccionado en el formulario (para padre y vista previa).
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   useEffect(() => {
     if (!modalAbierto || !form.almacen_id) {
       setUbicacionesAlmacen([]);
@@ -156,10 +118,6 @@ const CrudUbicaciones = () => {
     return () => { activo = false; };
   }, [modalAbierto, form.almacen_id]);
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   const tiposOrdenados = useMemo(
     () => [...tipos].sort((a, b) => Number(a.orden ?? 999) - Number(b.orden ?? 999)),
     [tipos]
@@ -188,54 +146,11 @@ const CrudUbicaciones = () => {
 
   const abrirCrear = (base = null) => {
     const almacenInicial = base?.almacen_id || filtros.almacen || almacenes[0]?.id || '';
-<<<<<<< HEAD
-=======
-=======
-  // Sugerencia automática de código y nombre al crear.
-  useEffect(() => {
-    if (!modalAbierto || editando || !form.almacen_id || !form.idtipo_ubicacion) return;
-
-    let activo = true;
-    const params = new URLSearchParams({
-      almacen: form.almacen_id,
-      tipo: form.idtipo_ubicacion,
-    });
-    if (form.padre_id) params.append('padre', form.padre_id);
-
-    api.get('ubicaciones/sugerir', params.toString()).then((res) => {
-      if (activo && res.success) setSugerencia(res.datos || null);
-    });
-
-    return () => { activo = false; };
-  }, [modalAbierto, editando, form.almacen_id, form.idtipo_ubicacion, form.padre_id]);
-
-  useEffect(() => {
-    if (!sugerencia) return;
-    setForm((prev) => ({
-      ...prev,
-      codigo: codigoAuto ? (sugerencia.codigo || '') : prev.codigo,
-      nombre: nombreAuto ? (sugerencia.nombre || '') : prev.nombre,
-    }));
-  }, [sugerencia, codigoAuto, nombreAuto]);
-
-  const abrirCrear = (padre = null) => {
-    if (padre && esUbicacionGeneral(padre)) {
-      toast.error('El nivel General no admite subniveles.');
-      return;
-    }
-
-    const almacenInicial = padre?.almacen_id || filtros.almacen || almacenes[0]?.id || '';
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     if (!almacenInicial) {
       toast.error('Primero debes crear un almacén');
       return;
     }
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     const valores = {};
     CAMPOS.forEach((campo) => { valores[campo] = base ? valor(base, campo) : ''; });
 
@@ -250,34 +165,10 @@ const CrudUbicaciones = () => {
     setCodigoAuto(true);
     setForm({ ...vacio, almacen_id: String(almacenInicial), ...valores, codigo: '', nivel_final: final });
     setPaso(0);
-<<<<<<< HEAD
-=======
-=======
-    const ordenPadre = padre ? Number(padre.tipo_orden) : -1;
-    const tipoInicial = padre
-      ? (tipos.find((t) => Number(t.orden) > ordenPadre) || tipos.find((t) => Number(t.id) === Number(padre.idtipo_ubicacion)) || tipos[0])
-      : (tipos.find((t) => Number(t.orden) > 0) || tipos[0]);
-
-    setEditando(null);
-    setSugerencia(null);
-    setCodigoAuto(true);
-    setNombreAuto(true);
-    setForm({
-      ...vacio,
-      almacen_id: String(almacenInicial),
-      padre_id: padre ? String(padre.id) : '',
-      idtipo_ubicacion: tipoInicial ? String(tipoInicial.id) : '',
-    });
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     setModalAbierto(true);
   };
 
   const abrirEditar = (ubicacion) => {
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     const valores = {};
     CAMPOS.forEach((campo) => { valores[campo] = valor(ubicacion, campo); });
 
@@ -410,40 +301,6 @@ const CrudUbicaciones = () => {
         }
       }
     }
-<<<<<<< HEAD
-=======
-=======
-    setEditando(ubicacion);
-    setSugerencia(null);
-    setCodigoAuto(false);
-    setNombreAuto(false);
-    setForm({
-      almacen_id: String(ubicacion.almacen_id),
-      padre_id: ubicacion.padre_id ? String(ubicacion.padre_id) : '',
-      idtipo_ubicacion: String(ubicacion.idtipo_ubicacion),
-      codigo: ubicacion.codigo || '',
-      nombre: ubicacion.nombre || '',
-    });
-    setModalAbierto(true);
-  };
-
-  const guardar = async (e) => {
-    e.preventDefault();
-    if (!form.almacen_id || !form.idtipo_ubicacion || !form.nombre.trim()) {
-      toast.error('Almacén, nivel y nombre son obligatorios');
-      return;
-    }
-
-    const tipoActual = tipos.find((t) => String(t.id) === String(form.idtipo_ubicacion));
-    const payload = {
-      almacen_id: Number(form.almacen_id),
-      padre_id: esTipoGeneral(tipoActual) ? null : (form.padre_id || null),
-      idtipo_ubicacion: Number(form.idtipo_ubicacion),
-      codigo: form.codigo.trim().toUpperCase(),
-      nombre: form.nombre.trim(),
-    };
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
     setGuardando(true);
     const res = editando
@@ -457,37 +314,15 @@ const CrudUbicaciones = () => {
     }
 
     toast.exito(editando ? 'Ubicación actualizada correctamente' : 'Ubicación creada correctamente');
-<<<<<<< HEAD
     cerrarModal();
-=======
-<<<<<<< HEAD
-    cerrarModal();
-=======
-    setModalAbierto(false);
-    setForm(vacio);
-    setEditando(null);
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     cargar();
   };
 
   const desactivar = async (ubicacion) => {
     if (!ubicacion.puede_desactivar) {
-<<<<<<< HEAD
       toast.error(esGeneral(ubicacion)
         ? 'La ubicación General del almacén no se puede desactivar.'
         : 'No se puede desactivar: tiene inventario o referencias vinculadas.');
-=======
-<<<<<<< HEAD
-      toast.error(esGeneral(ubicacion)
-        ? 'La ubicación General del almacén no se puede desactivar.'
-        : 'No se puede desactivar: tiene inventario o referencias vinculadas.');
-=======
-      toast.error(Number(ubicacion.es_default) === 1
-        ? 'La ubicación General del almacén no se puede desactivar.'
-        : 'No se puede desactivar: tiene subniveles, inventario o referencias vinculadas.');
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       return;
     }
 
@@ -497,15 +332,7 @@ const CrudUbicaciones = () => {
       variante: 'advertencia',
       textoConfirmar: 'Sí, desactivar',
       detalle: [
-<<<<<<< HEAD
         'Solo se permite si no tiene inventario ni referencias en uso.',
-=======
-<<<<<<< HEAD
-        'Solo se permite si no tiene inventario ni referencias en uso.',
-=======
-        'Solo se permite en hojas sin inventario ni referencias en uso.',
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
         'Podrás reactivarla más adelante.',
       ],
     });
@@ -540,10 +367,6 @@ const CrudUbicaciones = () => {
 
   const eliminar = async (ubicacion) => {
     if (!ubicacion.puede_eliminar) {
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       toast.error('No se puede eliminar: tiene stock, referencias en uso o es la General.');
       return;
     }
@@ -561,35 +384,6 @@ const CrudUbicaciones = () => {
           ? `Hay ${derivadas} ubicación(es) más específicas que comparten esta ruta y no se eliminarán.`
           : 'Solo se eliminará esta ubicación.',
         'Solo se permite porque no tiene stock ni referencias en uso.',
-<<<<<<< HEAD
-=======
-=======
-      toast.error('No se puede eliminar: la rama tiene stock, referencias en uso o es la General.');
-      return;
-    }
-
-    const rama = Number(ubicacion.total_descendientes || 0);
-    const totalEliminar = rama + 1;
-    const inventarioCero = Number(ubicacion.inventario_cero_subarbol || 0);
-
-    const ok = await confirmar({
-      titulo: rama > 0 ? 'Eliminar rama de ubicaciones' : 'Eliminar ubicación definitivamente',
-      mensaje: rama > 0
-        ? `Se eliminará la rama "${ubicacion.ruta_nombre || ubicacion.ruta}" y sus ${rama} subnivel(es) de forma permanente.`
-        : `Esta acción eliminará la ubicación "${ubicacion.ruta_nombre || ubicacion.ruta}" de forma permanente.`,
-      variante: 'peligro',
-      textoConfirmar: rama > 0 ? 'Sí, eliminar rama' : 'Sí, eliminar',
-      detalle: [
-        'No se puede deshacer.',
-        rama > 0
-          ? `Se eliminarán ${totalEliminar} ubicaciones en total.`
-          : 'Se eliminará solo esta ubicación.',
-        inventarioCero > 0
-          ? `Se limpiarán ${inventarioCero} registro(s) de inventario en cero.`
-          : null,
-        'Solo se permite porque la rama no tiene stock ni referencias en uso.',
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       ].filter(Boolean),
       checkLabel: 'Entiendo que esta acción es permanente y no se puede deshacer.',
     });
@@ -600,16 +394,7 @@ const CrudUbicaciones = () => {
       toast.error(res.error || 'No se pudo eliminar la ubicación');
       return;
     }
-<<<<<<< HEAD
     toast.exito('Ubicación eliminada definitivamente');
-=======
-<<<<<<< HEAD
-    toast.exito('Ubicación eliminada definitivamente');
-=======
-    const eliminadas = Number(res.datos?.eliminadas || 1);
-    toast.exito(eliminadas > 1 ? `Rama eliminada: ${eliminadas} ubicaciones` : 'Ubicación eliminada definitivamente');
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     cargar();
   };
 
@@ -617,10 +402,6 @@ const CrudUbicaciones = () => {
   const hayFiltros = filtros.q !== '' || filtros.almacen !== '' || filtros.tipo !== '' || filtros.estatus !== '';
 
   const exportar = (tipo) => {
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     const cols = [
       { header: 'Almacén', valor: (r) => [r.almacen_codigo, r.almacen].filter(Boolean).join(' · ') },
       { header: 'Ubicación', valor: (r) => r.ruta_nombre || r.ruta },
@@ -629,44 +410,17 @@ const CrudUbicaciones = () => {
       { header: 'Stock directo', valor: (r) => Number(r.unidades || 0) },
       { header: 'Stock acumulado', valor: (r) => Number(r.unidades_acumuladas || 0) },
       { header: 'Productos', valor: (r) => Number(r.productos_acumulados || 0) },
-<<<<<<< HEAD
-=======
-=======
-    const sangria = (r) => '— '.repeat(Math.max(0, Number(r.profundidad) || 0));
-    const cols = [
-      { header: 'Ubicación', valor: (r) => `${sangria(r)}${r.ruta_nombre || r.ruta}` },
-      { header: 'Ruta técnica', valor: (r) => r.ruta },
-      { header: 'Tipo', valor: (r) => r.tipo_ubicacion || '' },
-      { header: 'Código', valor: (r) => r.codigo },
-      { header: 'Almacén', valor: (r) => r.almacen_codigo || '' },
-      { header: 'Stock directo', valor: (r) => Number(r.unidades || 0) },
-      { header: 'Stock subárbol', valor: (r) => Number(r.unidades_subarbol || 0) },
-      { header: 'Productos', valor: (r) => Number(r.productos_subarbol || 0) },
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       { header: 'Estado', valor: (r) => Number(r.idestatus) === 1 ? 'Activa' : 'Inactiva' },
     ];
     const filtrosRep = [];
     if (filtros.q) filtrosRep.push({ label: 'Búsqueda', value: filtros.q });
     if (filtros.almacen) filtrosRep.push({ label: 'Almacén', value: almacenes.find((a) => String(a.id) === String(filtros.almacen))?.codigo || filtros.almacen });
-<<<<<<< HEAD
     if (filtros.tipo) filtrosRep.push({ label: 'Nivel', value: tipos.find((t) => String(t.id) === String(filtros.tipo))?.nombre || filtros.tipo });
-=======
-<<<<<<< HEAD
-    if (filtros.tipo) filtrosRep.push({ label: 'Nivel', value: tipos.find((t) => String(t.id) === String(filtros.tipo))?.nombre || filtros.tipo });
-=======
-    if (filtros.tipo) filtrosRep.push({ label: 'Tipo', value: tipos.find((t) => String(t.id) === String(filtros.tipo))?.nombre || filtros.tipo });
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     if (filtros.estatus !== '') filtrosRep.push({ label: 'Estatus', value: filtros.estatus === '1' ? 'Activa' : 'Inactiva' });
     if (tipo === 'excel') exportarExcel({ nombre: 'reporte_ubicaciones', hoja: 'Ubicaciones', titulo: 'Reporte de Ubicaciones', filtros: filtrosRep, columnas: cols, filas: ubicaciones, orientacion: 'landscape' });
     else exportarPDF({ nombre: 'reporte_ubicaciones', titulo: 'Reporte de Ubicaciones', filtros: filtrosRep, columnas: cols, filas: ubicaciones, orientacion: 'landscape' });
   };
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   const almacenSeleccionado = almacenes.find((a) => String(a.id) === String(form.almacen_id));
   const rutaPreview = [almacenSeleccionado?.nombre, ...rutaDe(form)].filter(Boolean).join(' › ');
   const tipoFinal = tipos.find((t) => t.campo === form.nivel_final);
@@ -827,49 +581,13 @@ const CrudUbicaciones = () => {
       </div>
     );
   };
-<<<<<<< HEAD
-=======
-=======
-  const opcionesPadre = useMemo(() => ubicacionesAlmacen
-    .filter((u) => Number(u.idestatus) === 1)
-    .filter((u) => !esUbicacionGeneral(u))
-    .filter((u) => {
-      if (!editando) return true;
-      if (u.id === editando.id) return false;
-      return !String(u.ruta || '').startsWith(`${editando.ruta}/`);
-    })
-    .sort((a, b) => String(a.ruta || '').localeCompare(String(b.ruta || ''))), [ubicacionesAlmacen, editando]);
-
-  const padreSeleccionado = ubicacionesAlmacen.find((u) => String(u.id) === String(form.padre_id));
-  const almacenSeleccionado = almacenes.find((a) => String(a.id) === String(form.almacen_id));
-  const rutaPreview = [
-    almacenSeleccionado?.nombre,
-    padreSeleccionado ? (padreSeleccionado.ruta_nombre || padreSeleccionado.ruta) : null,
-    form.nombre || '…',
-  ].filter(Boolean).join(' › ');
-
-  const tiposOrdenados = [...tipos].sort((a, b) => Number(a.orden) - Number(b.orden));
-  const hayGeneral = ubicacionesAlmacen.some((u) => esUbicacionGeneral(u));
-  const tipoSeleccionado = tiposOrdenados.find((t) => String(t.id) === String(form.idtipo_ubicacion));
-  const esNivelGeneral = esTipoGeneral(tipoSeleccionado);
-  const convirtiendoGeneral = Boolean(editando && Number(editando.es_default) === 1 && !esNivelGeneral);
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-black text-gray-900 dark:text-white">Ubicaciones</h2>
-<<<<<<< HEAD
           <p className="text-[11px] text-gray-500 mt-0.5">Un campo independiente por cada nivel físico</p>
-=======
-<<<<<<< HEAD
-          <p className="text-[11px] text-gray-500 mt-0.5">Un campo independiente por cada nivel físico</p>
-=======
-          <p className="text-[11px] text-gray-500 mt-0.5">Dirección física dentro de cada almacén</p>
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
         </div>
         <div className="flex items-center gap-2">
           <Boton variante="neutral" icono="excel" onClick={() => exportar('excel')}>Excel</Boton>
@@ -880,10 +598,6 @@ const CrudUbicaciones = () => {
 
       <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/40 p-3">
         <div className="flex items-center gap-2 flex-wrap">
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
           <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">Niveles</span>
           {nivelesDisponibles.map((t, idx) => (
             <span key={t.id} className="inline-flex items-center gap-1.5">
@@ -893,34 +607,14 @@ const CrudUbicaciones = () => {
                   ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
                   : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
               }`}>
-<<<<<<< HEAD
-=======
-=======
-          <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">Escala sugerida</span>
-          {tiposOrdenados.map((t, idx) => (
-            <span key={t.id} className="inline-flex items-center gap-1.5">
-              {idx > 0 && <span className="text-gray-400 dark:text-gray-600">›</span>}
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${Number(t.orden) === 0 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'}`}>
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                 {t.nombre}
               </span>
             </span>
           ))}
         </div>
-<<<<<<< HEAD
         <p className="text-[10px] text-gray-500 mt-2">
           General es un nivel terminal: solo llena su campo. Los demás niveles se llenan en orden desde Área.
         </p>
-=======
-<<<<<<< HEAD
-        <p className="text-[10px] text-gray-500 mt-2">
-          General es un nivel terminal: solo llena su campo. Los demás niveles se llenan en orden desde Área.
-        </p>
-=======
-        <p className="text-[10px] text-gray-500 mt-2">General es el nivel base y no admite subniveles. Los demás niveles se sugieren, no se bloquean.</p>
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
       </div>
 
       <BarraFiltros
@@ -932,15 +626,7 @@ const CrudUbicaciones = () => {
         <Buscador
           valor={filtros.q}
           onChange={(q) => setFiltros({ ...filtros, q })}
-<<<<<<< HEAD
           placeholder="Buscar por ruta, nivel o código..."
-=======
-<<<<<<< HEAD
-          placeholder="Buscar por ruta, nivel o código..."
-=======
-          placeholder="Buscar por nombre, código o ruta..."
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
           className="col-span-2 md:w-64"
         />
         <Select
@@ -957,15 +643,7 @@ const CrudUbicaciones = () => {
           className="md:w-40"
         >
           <option value="">Todos los niveles</option>
-<<<<<<< HEAD
           {nivelesDisponibles.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
-=======
-<<<<<<< HEAD
-          {nivelesDisponibles.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
-=======
-          {tiposOrdenados.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
         </Select>
         <Select
           value={filtros.estatus}
@@ -979,10 +657,6 @@ const CrudUbicaciones = () => {
       </BarraFiltros>
 
       <Tabla
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
         colSpan={7}
         cargando={cargando}
         vacio={ubicaciones.length === 0}
@@ -994,34 +668,12 @@ const CrudUbicaciones = () => {
             <Th>Ubicación</Th>
             <Th>Nivel</Th>
             <Th>Código</Th>
-<<<<<<< HEAD
-=======
-=======
-        colSpan={9}
-        cargando={cargando}
-        vacio={ubicaciones.length === 0}
-        textoVacio="No hay ubicaciones para los filtros seleccionados."
-        minWidth="min-w-[900px]"
-        cabecera={
-          <>
-            <Th>Ubicación</Th>
-            <Th>Tipo</Th>
-            <Th>Código</Th>
-            <Th>Almacén</Th>
-            <Th align="right">Stock directo</Th>
-            <Th align="right">Stock subárbol</Th>
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
             <Th align="right">Productos</Th>
             <Th>Estado</Th>
             <Th align="center">Acciones</Th>
           </>
         }
       >
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
         {ubicaciones.map((ubicacion, index) => {
           const activa = Number(ubicacion.idestatus) === 1;
           const general = esGeneral(ubicacion);
@@ -1053,30 +705,6 @@ const CrudUbicaciones = () => {
                       </div>
                     )}
                     {general && (
-<<<<<<< HEAD
-=======
-=======
-        {ubicaciones.map((ubicacion) => {
-          const activa = Number(ubicacion.idestatus) === 1;
-          const nivel = Math.max(0, Number(ubicacion.profundidad) || 0);
-          return (
-            <tr key={ubicacion.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
-              <Td>
-                <div style={{ paddingLeft: `${nivel * 18}px` }} className="flex items-start gap-2">
-                  <span className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${Number(ubicacion.es_default) === 1 ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-600'}`} />
-                  <div className="min-w-0">
-                    <div className="font-bold text-gray-900 dark:text-white truncate">{ubicacion.nombre}</div>
-                    <div className="text-[10px] text-gray-500 truncate" title={ubicacion.ruta_nombre || ubicacion.ruta}>
-                      {ubicacion.ruta_nombre || ubicacion.ruta}
-                    </div>
-                    {Number(ubicacion.total_descendientes) > 0 && (
-                      <span className="text-[9px] font-semibold text-cyan-600 dark:text-cyan-400">
-                        {fmtNumero(ubicacion.total_descendientes)} subnivel(es)
-                      </span>
-                    )}
-                    {Number(ubicacion.es_default) === 1 && (
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                       <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Predeterminada</span>
                     )}
                   </div>
@@ -1084,18 +712,7 @@ const CrudUbicaciones = () => {
               </Td>
               <Td className="text-gray-400 whitespace-nowrap">{ubicacion.tipo_ubicacion}</Td>
               <Td className="font-mono text-[10px] text-cyan-500">{ubicacion.codigo}</Td>
-<<<<<<< HEAD
               <Td align="right" className="text-gray-400">{fmtNumero(ubicacion.productos_acumulados || 0)}</Td>
-=======
-<<<<<<< HEAD
-              <Td align="right" className="text-gray-400">{fmtNumero(ubicacion.productos_acumulados || 0)}</Td>
-=======
-              <Td className="text-gray-400">{ubicacion.almacen_codigo}</Td>
-              <Td align="right" className="font-bold text-gray-900 dark:text-white">{fmtNumero(ubicacion.unidades || 0)}</Td>
-              <Td align="right" className="font-bold text-cyan-600 dark:text-cyan-400">{fmtNumero(ubicacion.unidades_subarbol || 0)}</Td>
-              <Td align="right" className="text-gray-400">{fmtNumero(ubicacion.productos_subarbol || 0)}</Td>
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
               <Td><BadgeEstado activo={activa} activoLabel="Activa" inactivoLabel="Inactiva" /></Td>
               <Td align="center"><Acciones>
                   <Boton tamano="sm" variante="neutral" icono="editar" onClick={() => abrirEditar(ubicacion)} title="Editar" aria-label="Editar"></Boton>
@@ -1103,25 +720,12 @@ const CrudUbicaciones = () => {
                     tamano="sm"
                     variante="info"
                     icono="mas"
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                     disabled={!ubicacion.puede_crear_dentro}
                     onClick={() => abrirCrear(ubicacion)}
                     title={ubicacion.puede_crear_dentro
                       ? 'Crear una ubicación más específica partiendo de esta ruta'
                       : (general ? 'La General no tiene niveles más profundos.' : 'Ya está en el nivel más profundo.')}
                     aria-label="Crear más específica"></Boton>
-<<<<<<< HEAD
-=======
-=======
-                    disabled={esUbicacionGeneral(ubicacion)}
-                    onClick={() => abrirCrear(ubicacion)}
-                    title={esUbicacionGeneral(ubicacion) ? 'El nivel General no admite subniveles.' : 'Agregar una ubicación dentro de esta'}
-                    aria-label="Agregar dentro"></Boton>
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                   {activa ? (
                     <Boton
                       tamano="sm"
@@ -1129,21 +733,9 @@ const CrudUbicaciones = () => {
                       icono="poder"
                       disabled={!ubicacion.puede_desactivar}
                       title={!ubicacion.puede_desactivar
-<<<<<<< HEAD
                         ? (general
                             ? 'La ubicación General no se puede desactivar.'
                             : 'Tiene inventario o referencias vinculadas.')
-=======
-<<<<<<< HEAD
-                        ? (general
-                            ? 'La ubicación General no se puede desactivar.'
-                            : 'Tiene inventario o referencias vinculadas.')
-=======
-                        ? (Number(ubicacion.es_default) === 1
-                            ? 'La ubicación General no se puede desactivar.'
-                            : 'Tiene subniveles, inventario o referencias vinculadas.')
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                         : 'Desactivar'}
                       onClick={() => desactivar(ubicacion)}
                       aria-label="Desactivar"
@@ -1157,18 +749,8 @@ const CrudUbicaciones = () => {
                     icono="papelera"
                     disabled={!ubicacion.puede_eliminar}
                     title={!ubicacion.puede_eliminar
-<<<<<<< HEAD
                       ? 'Tiene stock, referencias en uso o es la General.'
                       : 'Eliminar definitivamente'}
-=======
-<<<<<<< HEAD
-                      ? 'Tiene stock, referencias en uso o es la General.'
-                      : 'Eliminar definitivamente'}
-=======
-                      ? 'La rama tiene stock, referencias en uso o es la General.'
-                      : (Number(ubicacion.total_descendientes) > 0 ? 'Eliminar esta rama completa' : 'Eliminar')}
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
                     onClick={() => eliminar(ubicacion)}
                     aria-label="Eliminar"></Boton>
                 </Acciones>
@@ -1180,10 +762,6 @@ const CrudUbicaciones = () => {
 
       {modalAbierto && (
         <Modal
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
           titulo={editando ? 'Editar ubicación' : (form.nivel_final === 'general' ? 'Nueva ubicación General' : 'Nueva ubicación')}
           subtitulo={
             editando
@@ -1261,148 +839,6 @@ const CrudUbicaciones = () => {
             </div>
 
             {renderPaso()}
-<<<<<<< HEAD
-=======
-=======
-          titulo={editando ? 'Editar ubicación' : 'Nueva ubicación'}
-          subtitulo={editando ? `Ruta actual: ${editando.ruta_nombre || editando.ruta}` : 'Elige el nivel y el lugar donde se guardará'}
-          icono="ubicacion"
-          onClose={() => setModalAbierto(false)}
-          maxW="max-w-2xl"
-          footer={
-            <>
-              <Boton variante="neutral" onClick={() => setModalAbierto(false)}>
-                Cancelar
-              </Boton>
-              <Boton type="submit" form="form-ubicacion" variante="exito" icono="guardar" cargando={guardando}>
-                {editando ? 'Guardar cambios' : 'Crear ubicación'}
-              </Boton>
-            </>
-          }
-        >
-          <form id="form-ubicacion" onSubmit={guardar} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Campo
-                label="Almacén"
-                required
-                hint={editando ? 'El almacén no se puede cambiar al editar.' : undefined}
-              >
-                <Select
-                  required
-                  disabled={Boolean(editando)}
-                  value={form.almacen_id}
-                  onChange={(e) => setForm({ ...form, almacen_id: e.target.value, padre_id: '' })}
-                >
-                  <option value="">Selecciona...</option>
-                  {almacenes.map((a) => <option key={a.id} value={a.id}>{a.codigo} · {a.nombre}</option>)}
-                </Select>
-              </Campo>
-              <Campo
-                label="Nivel"
-                required
-                hint={esNivelGeneral ? 'Nivel base: no tiene padre ni admite subniveles.' : tipoSeleccionado?.descripcion}
-              >
-                <Select
-                  required
-                  value={form.idtipo_ubicacion}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    const tipo = tiposOrdenados.find((t) => String(t.id) === String(id));
-                    setForm({ ...form, idtipo_ubicacion: id, padre_id: esTipoGeneral(tipo) ? '' : form.padre_id });
-                  }}
-                >
-                  <option value="">Selecciona...</option>
-                  {tiposOrdenados.map((t) => {
-                    const bloqueada = esTipoGeneral(t) && hayGeneral && !editando;
-                    return (
-                      <option key={t.id} value={t.id} disabled={bloqueada}>
-                        {t.nombre}{bloqueada ? ' (ya existe)' : ''}
-                      </option>
-                    );
-                  })}
-                </Select>
-              </Campo>
-            </div>
-
-            <Campo
-              label="Ubicación padre"
-              hint={esNivelGeneral
-                ? 'El nivel General es una raíz y no admite subniveles.'
-                : 'Déjalo vacío para crear una raíz. El listado muestra la ruta legible y su nivel.'}
-            >
-              <Select
-                disabled={esNivelGeneral}
-                value={esNivelGeneral ? '' : form.padre_id}
-                onChange={(e) => setForm({ ...form, padre_id: e.target.value })}
-              >
-                <option value="">Sin padre (raíz)</option>
-                {opcionesPadre.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {'— '.repeat(Math.max(0, Number(u.profundidad) || 0))}{u.ruta_nombre || u.ruta} · {u.tipo_ubicacion}
-                  </option>
-                ))}
-              </Select>
-            </Campo>
-
-            <div className="rounded-xl border border-cyan-200 bg-cyan-50/70 px-3 py-2.5 dark:border-cyan-500/20 dark:bg-cyan-500/5">
-              <span className="text-[9px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-400">Vista previa</span>
-              <p className="text-xs font-semibold text-gray-900 dark:text-white mt-0.5 break-words">{rutaPreview}</p>
-            </div>
-
-            {convirtiendoGeneral && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2.5 dark:border-amber-500/20 dark:bg-amber-500/5">
-                <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">
-                  Al cambiar el nivel, esta ubicación dejará de ser la General predeterminada del almacén y pasará a comportarse como un nivel normal.
-                </p>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Campo label="Código" hint={codigoAuto ? 'Generado automáticamente. Puedes editarlo.' : 'Código personalizado.'}>
-                <div className="flex items-center gap-2">
-                  <Input
-                    value={form.codigo}
-                    onChange={(e) => { setCodigoAuto(false); setForm({ ...form, codigo: e.target.value.toUpperCase() }); }}
-                    placeholder="PAS-02"
-                    className="font-mono uppercase"
-                  />
-                  {!editando && (
-                    <Boton
-                      type="button"
-                      variante="neutral"
-                      tamano="sm"
-                      onClick={() => setCodigoAuto(true)}
-                      title="Volver a generar el código automático"
-                    >
-                      Auto
-                    </Boton>
-                  )}
-                </div>
-              </Campo>
-              <Campo label="Nombre" required hint={nombreAuto ? 'Sugerido según el nivel. Puedes editarlo.' : undefined}>
-                <div className="flex items-center gap-2">
-                  <Input
-                    required
-                    value={form.nombre}
-                    onChange={(e) => { setNombreAuto(false); setForm({ ...form, nombre: e.target.value }); }}
-                    placeholder="Pasillo 2"
-                  />
-                  {!editando && (
-                    <Boton
-                      type="button"
-                      variante="neutral"
-                      tamano="sm"
-                      onClick={() => setNombreAuto(true)}
-                      title="Volver a generar el nombre sugerido"
-                    >
-                      Auto
-                    </Boton>
-                  )}
-                </div>
-              </Campo>
-            </div>
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
           </form>
         </Modal>
       )}

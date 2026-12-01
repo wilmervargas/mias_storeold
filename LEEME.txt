@@ -54,15 +54,7 @@ PASO 3 - FRONTEND (Tienda publica)
         npm install
         npm run dev
 
-<<<<<<< HEAD
   Se abrira en  http://localhost:5174  y consumira la API de
-=======
-<<<<<<< HEAD
-  Se abrira en  http://localhost:5174  y consumira la API de
-=======
-  Se abrira en  http://localhost:5173  y consumira la API de
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   http://localhost:8000.
 
 PASO 4 - DASHBOARD (Panel admin)
@@ -72,17 +64,8 @@ PASO 4 - DASHBOARD (Panel admin)
         npm install
         npm run dev
 
-<<<<<<< HEAD
   Se abrira en  http://localhost:5173  (puerto fijo). La tienda queda
   en 5174 para que el panel de servicios del dashboard las distinga.
-=======
-<<<<<<< HEAD
-  Se abrira en  http://localhost:5173  (puerto fijo). La tienda queda
-  en 5174 para que el panel de servicios del dashboard las distinga.
-=======
-  Vite usara el siguiente puerto libre (por ejemplo 5174).
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
   Desde el Dashboard puedes crear, editar, desactivar y reactivar
   categorias, marcas y productos; subir imagenes; filtrar y ver

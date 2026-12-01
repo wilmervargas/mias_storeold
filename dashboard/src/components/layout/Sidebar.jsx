@@ -29,14 +29,7 @@ export default function Sidebar({ open, onClose, moduloActivo, onSelect }) {
     .map((group) => ({
       ...group,
       items: group.items.filter((item) => {
-<<<<<<< HEAD
         if (item.soloSuperusuario) return esSuperusuario;
-=======
-<<<<<<< HEAD
-        if (item.soloSuperusuario) return esSuperusuario;
-=======
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
         if (item.id === 'seguridad') return puedeSeguridad;
         const codigo = ACCESO_MODULO[item.id];
         if (Array.isArray(codigo)) return codigo.some((c) => puede(c));

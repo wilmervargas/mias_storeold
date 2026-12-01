@@ -279,15 +279,7 @@ class Inventario
             $params[':alm'] = (int) $f['almacen'];
         }
         if (!empty($f['ubicacion'])) {
-<<<<<<< HEAD
             // Incluye la ubicacion elegida y las rutas mas especificas que empiezan por ella.
-=======
-<<<<<<< HEAD
-            // Incluye la ubicacion elegida y las rutas mas especificas que empiezan por ella.
-=======
-            // Incluye la ubicacion elegida y todo su subarbol (direccion fisica completa).
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
             $ubiId = (int) $f['ubicacion'];
             $stmtUbi = $db->prepare("SELECT ruta FROM ubicaciones WHERE id = :id LIMIT 1");
             $stmtUbi->execute([':id' => $ubiId]);

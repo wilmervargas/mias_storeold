@@ -471,10 +471,6 @@ ON DUPLICATE KEY UPDATE
 CREATE TABLE IF NOT EXISTS `ubicaciones` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `almacen_id` int(11) NOT NULL,
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   `general` varchar(60) NOT NULL DEFAULT '',
   `area` varchar(60) NOT NULL DEFAULT '',
   `zona` varchar(60) NOT NULL DEFAULT '',
@@ -490,17 +486,6 @@ CREATE TABLE IF NOT EXISTS `ubicaciones` (
   `nombre` varchar(100) NOT NULL,
   `ruta` varchar(600) NOT NULL,
   `ruta_nombre` varchar(600) DEFAULT NULL,
-<<<<<<< HEAD
-=======
-=======
-  `padre_id` int(11) DEFAULT NULL,
-  `idtipo_ubicacion` int(11) NOT NULL,
-  `codigo` varchar(50) NOT NULL,
-  `nombre` varchar(100) NOT NULL,
-  `ruta` varchar(255) NOT NULL,
-  `ruta_nombre` varchar(500) DEFAULT NULL,
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   `profundidad` tinyint(4) NOT NULL DEFAULT 0,
   `es_default` tinyint(1) NOT NULL DEFAULT 0,
   `idestatus` int(11) NOT NULL DEFAULT 1,
@@ -508,10 +493,6 @@ CREATE TABLE IF NOT EXISTS `ubicaciones` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_ubicacion_almacen_codigo` (`almacen_id`,`codigo`),
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   UNIQUE KEY `uq_ubicacion_ruta` (`almacen_id`,`general`,`area`,`zona`,`sector`,`pasillo`,`estante`,`nivel`,`posicion`,`caja`,`vitrina`),
   KEY `idx_ubicacion_tipo` (`idtipo_ubicacion`),
   KEY `idx_ubicacion_estatus` (`idestatus`),
@@ -520,18 +501,6 @@ CREATE TABLE IF NOT EXISTS `ubicaciones` (
   KEY `idx_ubicacion_zona` (`zona`),
   CONSTRAINT `fk_ubicacion_almacen` FOREIGN KEY (`almacen_id`) REFERENCES `almacenes` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_ubicacion_estatus` FOREIGN KEY (`idestatus`) REFERENCES `estatus` (`id`),
-<<<<<<< HEAD
-=======
-=======
-  KEY `idx_ubicacion_padre` (`padre_id`),
-  KEY `idx_ubicacion_tipo` (`idtipo_ubicacion`),
-  KEY `idx_ubicacion_estatus` (`idestatus`),
-  KEY `idx_ubicacion_ruta` (`ruta`),
-  CONSTRAINT `fk_ubicacion_almacen` FOREIGN KEY (`almacen_id`) REFERENCES `almacenes` (`id`) ON DELETE CASCADE,
-  CONSTRAINT `fk_ubicacion_estatus` FOREIGN KEY (`idestatus`) REFERENCES `estatus` (`id`),
-  CONSTRAINT `fk_ubicacion_padre` FOREIGN KEY (`padre_id`) REFERENCES `ubicaciones` (`id`),
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   CONSTRAINT `fk_ubicacion_tipo` FOREIGN KEY (`idtipo_ubicacion`) REFERENCES `tipos_ubicacion` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

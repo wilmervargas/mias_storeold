@@ -117,19 +117,10 @@ if ($metodo === 'POST' && ($url === 'seguridad/restablecer-password' || $url ===
     $ctrlSeg->restablecerPassword();
     exit;
 }
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 if ($metodo === 'POST' && ($url === 'seguridad/limpiar-datos' || $url === 'api/seguridad/limpiar-datos')) {
     $ctrlSeg->limpiarDatos();
     exit;
 }
-<<<<<<< HEAD
-=======
-=======
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
 // ==============================================================
 // 1. COMBOS

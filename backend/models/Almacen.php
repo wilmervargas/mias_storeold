@@ -92,10 +92,6 @@ class Almacen
         )->fetchColumn();
         $tipoGeneralId = $tipoGeneral !== false ? (int) $tipoGeneral : 1;
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
         // La General solo llena su propio campo: es un nivel terminal.
         $stmt = $db->prepare(
             "INSERT INTO ubicaciones
@@ -105,15 +101,6 @@ class Almacen
              VALUES
                 (:almacen, 'General', '', '', '', '', '', '', '', '', '', :tipo, 'GEN',
                  'General', 'General', 'General', 0, 1, 1)"
-<<<<<<< HEAD
-=======
-=======
-        $stmt = $db->prepare(
-            "INSERT INTO ubicaciones
-                (almacen_id, padre_id, idtipo_ubicacion, codigo, nombre, ruta, ruta_nombre, profundidad, es_default, idestatus)
-             VALUES (:almacen, NULL, :tipo, 'GEN', 'General', 'GEN', 'General', 0, 1, 1)"
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
         );
         $stmt->execute([':almacen' => $id, ':tipo' => $tipoGeneralId]);
 
@@ -199,21 +186,11 @@ class Almacen
                 ];
             }
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
             // Elimina primero las ubicaciones del almacen. No dependemos de la FK
             // en cascada porque algunas bases antiguas no la tienen.
             $stmt = $db->prepare("DELETE FROM ubicaciones WHERE almacen_id = :id");
             $stmt->execute([':id' => $id]);
 
-<<<<<<< HEAD
-=======
-=======
-            // Las ubicaciones del almacen se eliminan en cascada.
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
             $stmt = $db->prepare("DELETE FROM almacenes WHERE id = :id");
             $stmt->execute([':id' => $id]);
             $db->commit();

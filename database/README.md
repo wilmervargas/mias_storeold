@@ -4,30 +4,15 @@
 
 | Archivo | Contenido |
 |---|---|
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 | `schema_completo.sql` | Esquema completo y vigente. El backend lo usa para crear tablas faltantes. |
 | `migracion_ubicaciones_niveles.sql` | Migra ubicaciones del modelo de árbol (`padre_id`) al modelo plano por niveles. |
 | `mias_store_v2.sql` | Esquema base histórico de la tienda e inventario. |
 | `migracion_v2.sql` | Migraciones incrementales históricas del esquema de la tienda. |
-<<<<<<< HEAD
-=======
-=======
-| `mias_store_v2.sql` | Esquema base de la tienda e inventario. |
-| `migracion_v2.sql` | Migraciones incrementales del esquema de la tienda. |
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 | `schema_auth.sql` | Tablas de autenticación, roles, permisos y overrides. |
 | `seed_auth.sql` | Roles, catálogo de 43 permisos, asignaciones y superusuario inicial. |
 
 ## Orden de ejecución
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 Para una instalación nueva:
 
 1. Crear la base de datos `mias_store` (utf8mb4 / utf8mb4_unicode_ci).
@@ -39,16 +24,6 @@ Para una instalación nueva:
 
 Los archivos `mias_store_v2.sql` y `migracion_v2.sql` se conservan como
 referencia histórica.
-<<<<<<< HEAD
-=======
-=======
-1. Crear la base de datos `mias_store` (utf8mb4 / utf8mb4_unicode_ci).
-2. Ejecutar el esquema de la tienda (`mias_store_v2.sql` y, si aplica,
-   `migracion_v2.sql`).
-3. Ejecutar `schema_auth.sql`.
-4. Ejecutar `seed_auth.sql`.
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
 Los scripts de autenticación son idempotentes: usan `CREATE TABLE IF NOT EXISTS` e
 `INSERT IGNORE`. Se pueden ejecutar varias veces sin duplicar datos.

@@ -8,24 +8,10 @@ import CrudUbicaciones from './CrudUbicaciones';
 import CrudCatalogos from './CrudCatalogos';
 
 const CrudUnidades = () => <CrudCatalogos tabFijo="unidades" />;
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 import PanelReportes from './PanelReportes';
 import ModuloWhatsApp from './ModuloWhatsApp';
 import ModuloEmpresa from './ModuloEmpresa';
 import ModuloLimpiezaDatos from './ModuloLimpiezaDatos';
-<<<<<<< HEAD
-=======
-=======
-import CrudInventario from './CrudInventario';
-import CrudMovimientos from './CrudMovimientos';
-import PanelReportes from './PanelReportes';
-import ModuloWhatsApp from './ModuloWhatsApp';
-import ModuloEmpresa from './ModuloEmpresa';
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 import ModuloSeguridad from '../seguridad/ModuloSeguridad';
 import Icono from '../ui/Icono';
 import { useAuth } from '../../context/AuthContext';
@@ -40,30 +26,8 @@ const MODULOS = {
   },
   productos: {
     componente: ModuloProductos,
-<<<<<<< HEAD
     titulo: 'Productos y operaciones',
     descripcion: 'Gestiona productos, combos, inventario y movimientos/kardex desde un solo módulo.',
-=======
-<<<<<<< HEAD
-    titulo: 'Productos y operaciones',
-    descripcion: 'Gestiona productos, combos, inventario y movimientos/kardex desde un solo módulo.',
-=======
-    titulo: 'Productos y combos',
-    descripcion: 'Gestiona productos, variantes y combos comerciales desde un solo módulo.',
-    grupo: 'Operación',
-  },
-  inventario: {
-    componente: CrudInventario,
-    titulo: 'Inventario por ubicación',
-    descripcion: 'Consulta existencias disponibles por almacén y ubicación física.',
-    grupo: 'Operación',
-  },
-  movimientos: {
-    componente: CrudMovimientos,
-    titulo: 'Movimientos / Kardex',
-    descripcion: 'Registra y audita entradas, salidas, traslados y ajustes de stock.',
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     grupo: 'Operación',
   },
   almacenes: {
@@ -114,21 +78,12 @@ const MODULOS = {
     descripcion: 'Conecta el servicio WhatsApp y envía mensajes desde la empresa.',
     grupo: 'Sistema',
   },
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   limpieza: {
     componente: ModuloLimpiezaDatos,
     titulo: 'Limpiar datos del sistema',
     descripcion: 'Elimina datos operativos y conserva catálogos y configuración base. Solo para superusuarios.',
     grupo: 'Sistema',
   },
-<<<<<<< HEAD
-=======
-=======
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   seguridad: {
     componente: ModuloSeguridad,
     titulo: 'Seguridad y Accesos',
@@ -138,36 +93,16 @@ const MODULOS = {
 };
 
 const Dashboard = () => {
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
   const { puede, puedeSeguridad, esSuperusuario } = useAuth();
 
   const puedeModulo = useCallback((id) => {
     if (id === 'limpieza') return esSuperusuario;
-<<<<<<< HEAD
-=======
-=======
-  const { puede, puedeSeguridad } = useAuth();
-
-  const puedeModulo = useCallback((id) => {
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     if (id === 'seguridad') return puedeSeguridad;
     if (id === 'clasificacion') return puede('categorias.ver') || puede('marcas.ver');
     const codigo = ACCESO_MODULO[id];
     if (Array.isArray(codigo)) return codigo.some((c) => puede(c));
     return codigo ? puede(codigo) : true;
-<<<<<<< HEAD
   }, [puede, puedeSeguridad, esSuperusuario]);
-=======
-<<<<<<< HEAD
-  }, [puede, puedeSeguridad, esSuperusuario]);
-=======
-  }, [puede, puedeSeguridad]);
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
 
   const [moduloActivo, setModuloActivo] = useState(() => (
     Object.keys(MODULOS).find((id) => puedeModulo(id)) || ''
@@ -191,19 +126,10 @@ const Dashboard = () => {
   }, []);
 
   useEffect(() => {
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     if (moduloActivo === 'inventario' || moduloActivo === 'movimientos') {
       setModuloActivo('productos');
       return;
     }
-<<<<<<< HEAD
-=======
-=======
->>>>>>> dbdc817ab224e91aa2e751d3ea147cea95030883
->>>>>>> 3d6692d0aba4fe922151610bb9ae8cb4c6176f14
     if (!moduloActivo || !puedeModulo(moduloActivo)) {
       const primero = Object.keys(MODULOS).find((id) => puedeModulo(id)) || '';
       if (primero !== moduloActivo) setModuloActivo(primero);
